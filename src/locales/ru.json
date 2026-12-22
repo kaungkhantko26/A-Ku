@@ -4954,7 +4954,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Подключено",
   "connectors.searchPlaceholder": "Поиск приложений",
-  "connectors.notConfigured": "Подключённые приложения временно недоступны. Повторите попытку после перезапуска хоста или настройте там службу подключения.",
   "connectors.openSettings": "Открыть настройки",
   "connectors.featuredBefore": "Показаны рекомендуемые приложения.",
   "connectors.updateKey": "Обновите свой ключ подключённых приложений",

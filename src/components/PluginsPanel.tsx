@@ -101,7 +101,7 @@ export function connectorSetupNotice(state: {
   if (state.setup === "needs-setup") {
     return { key: state.remoteClient ? "connectors.setupNeededRemote" : "connectors.setupNeeded", tone: "info" };
   }
-  return { key: "connectors.notConfigured", tone: "warning" };
+  return { key: "connectors.notConfigured", tone: "info" };
 }
 
 export type AppsFilter = "all" | "connected" | "mcp";
@@ -429,8 +429,9 @@ export function PluginsPanel({ paged = false }: { paged?: boolean } = {}) {
   const telegram = useTelegram(surface !== "mcp", cardsRefresh);
   const search = useDeferredValue(typed);
   const shownCards = useMemo(() => cards ? withConnectedCards(cards, status, connectedOnlyCard) : null, [cards, status]);
-  const matching = useMemo(() => (shownCards ?? []).filter((c) => (!managedConnectorUnavailableReason(mode, c.slug) || listedConnection(status[c.slug]))
-    && matchesCatalogSearch(`${c.label} ${c.slug} ${connectorDescription(c)} ${(c.categories ?? []).join(" ")}`, search)), [shownCards, mode, status, search]);
+  const matching = useMemo(() => (shownCards ?? []).filter((c) => (configured || listedConnection(status[c.slug]))
+    && (!managedConnectorUnavailableReason(mode, c.slug) || listedConnection(status[c.slug]))
+    && matchesCatalogSearch(`${c.label} ${c.slug} ${connectorDescription(c)} ${(c.categories ?? []).join(" ")}`, search)), [shownCards, configured, mode, status, search]);
   const isConnected = useCallback((slug: string) => listedConnection(status[slug]), [status]);
   const filter: AppsFilter = surface === "mcp" ? "mcp" : tab === "connected" ? "connected" : "all";
   const searching = search.trim().length > 0;
@@ -679,7 +680,7 @@ export function PluginsPanel({ paged = false }: { paged?: boolean } = {}) {
           {setupNotice?.tone === "info" && filter !== "mcp" && connectedHosted.length === 0 ? (
             <section data-apps-setup="" aria-labelledby="apps-setup-title" className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-control/50 px-4 py-3.5">
               <div className="min-w-0 flex-1 basis-64">
-                <h3 id="apps-setup-title" className="text-[14px] font-semibold text-ink">{t(showTelegram ? "telegram.more" : "connectors.setupTitle")}</h3>
+                <h3 id="apps-setup-title" className="text-[14px] font-semibold text-ink">{t(showTelegram ? "telegram.more" : setupNotice.key === "connectors.notConfigured" ? "connectors.directReadyTitle" : "connectors.setupTitle")}</h3>
                 <p className="mt-0.5 text-[13px] text-ink-secondary">{t(setupNotice.key)}</p>
               </div>
               {!remoteClient && <button type="button" className="ui-button ui-button-primary shrink-0 rounded-full" onClick={() => { close(); dispatch(openKeySettings("composio")); }}>{t("connectors.openSettings")}</button>}

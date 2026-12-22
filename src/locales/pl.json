@@ -4909,7 +4909,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Połączone",
   "connectors.searchPlaceholder": "Szukaj aplikacji",
-  "connectors.notConfigured": "Połączone aplikacje są tymczasowo niedostępne. Spróbuj ponownie po ponownym uruchomieniu hosta lub skonfiguruj tam usługę połączenia.",
   "connectors.openSettings": "Otwórz ustawienia",
   "connectors.featuredBefore": "Wyświetlane są wyróżnione aplikacje.",
   "connectors.updateKey": "Zaktualizuj klucz połączonych aplikacji",

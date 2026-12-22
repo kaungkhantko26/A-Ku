@@ -2523,7 +2523,6 @@
   "connectors.tab.marketplace": "Маркетплейс",
   "connectors.tab.connected": "Підключені",
   "connectors.searchPlaceholder": "Пошук застосунків",
-  "connectors.notConfigured": "Підключені застосунки тимчасово недоступні. Повторіть після перезапуску хоста або налаштуйте сервіс підключень там.",
   "connectors.openSettings": "Відкрити налаштування",
   "connectors.featuredBefore": "Показано рекомендовані застосунки.",
   "connectors.updateKey": "Оновіть ключ підключених застосунків",

@@ -57,7 +57,7 @@ describe("hosted MCP apps", () => {
     expect(connectedWith(app, { enabled: true, headerKeys: ["Authorization"] })).toBe(false);
   });
 
-  it.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("$label is connected only while its server is on and holds its key", (app) => {
+  it.each(HOSTED_MCP_APPS.filter((app) => "key" in app && !("oauth" in app)))("$label is connected only while its server is on and holds its key", (app) => {
     expect(connectedWith(app, { enabled: true, headerKeys: ["Authorization"] })).toBe(true);
     expect(connectedWith(app, { enabled: true, headerKeys: ["authorization"] })).toBe(true);
     expect(connectedWith(app, { enabled: true, headerKeys: [] })).toBe(false);
@@ -66,8 +66,16 @@ describe("hosted MCP apps", () => {
     expect(connectedWith(app, { enabled: true, auth: "signed-in" })).toBe(false);
   });
 
+  it("Vercel is connected with a saved token or a completed sign-in", () => {
+    const app = HOSTED_MCP_APPS.find((candidate) => candidate.id === "vercel")!;
+    expect(connectedWith(app, { enabled: true, headerKeys: ["Authorization"] })).toBe(true);
+    expect(connectedWith(app, { enabled: true, auth: "signed-in" })).toBe(true);
+    expect(connectedWith(app, { enabled: true, headerKeys: [] })).toBe(false);
+    expect(connectedWith(app, { enabled: false, auth: "signed-in" })).toBe(false);
+  });
+
   it("takes a pasted key exactly for the services with no browser sign-in, each with an https page to make one", () => {
-    expect(HOSTED_MCP_APPS.filter((app) => "key" in app).map((app) => app.id)).toEqual(["vapi", "telnyx"]);
+    expect(HOSTED_MCP_APPS.filter((app) => "key" in app).map((app) => app.id)).toEqual(["github", "vercel", "vapi", "telnyx"]);
     for (const app of HOSTED_MCP_APPS) if ("key" in app) expect(app.key.url).toMatch(/^https:\/\//);
   });
 
@@ -82,7 +90,7 @@ describe("hosted MCP apps", () => {
   it("counts each app on its own server", () => {
     const [first] = HOSTED_MCP_APPS;
     const connections = hostedConnections([
-      { type: "http", url: first.url, enabled: true, auth: "signed-in" },
+      { type: "http", url: first.url, enabled: true, auth: "signed-in", headerKeys: ["Authorization"] },
       { type: "http", url: "https://unrelated.example/mcp", enabled: true, auth: "signed-in" },
     ]);
     expect(Object.entries(connections).filter(([, on]) => on).map(([id]) => id)).toEqual([first.id]);

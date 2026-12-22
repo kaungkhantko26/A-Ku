@@ -2145,7 +2145,6 @@
   "connectors.tab.marketplace": "मार्केटप्लेस",
   "connectors.tab.connected": "जुड़े हुए",
   "connectors.searchPlaceholder": "ऐप्स खोजें",
-  "connectors.notConfigured": "जुड़े हुए ऐप्स फ़िलहाल उपलब्ध नहीं हैं। होस्ट फिर से चालू करके कोशिश करें, या वहाँ कनेक्शन सेवा कॉन्फ़िगर करें।",
   "connectors.openSettings": "सेटिंग्स खोलें",
   "connectors.featuredBefore": "चुनिंदा ऐप्स दिख रहे हैं।",
   "connectors.updateKey": "अपनी जुड़े ऐप्स की कुंजी अपडेट करें",
