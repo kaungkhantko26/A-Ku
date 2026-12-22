@@ -46,7 +46,13 @@ vi.mock("@/state/store", async (importOriginal) => {
 import { initialState } from "@/state/store";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ArchivedBotsPanel, BotContextMenu, Sidebar } from "./Sidebar";
-const drawSidebar = (Sidebar as unknown as { type: (props: ComponentProps<typeof Sidebar>) => ReactNode }).type;
+const drawSidebar = (props: ComponentProps<typeof Sidebar>): ReactNode => {
+  const node = (Sidebar as unknown as { type: (props: ComponentProps<typeof Sidebar>) => ReactNode }).type(props);
+  if (isValidElement(node) && typeof node.type === "object" && node.type !== null && "type" in node.type) {
+    return (node.type as { type: (props: ComponentProps<typeof Sidebar>) => ReactNode }).type(node.props as ComponentProps<typeof Sidebar>);
+  }
+  return node;
+};
 
 const left = (id: string, extra: Partial<Bot> = {}): Bot => ({
   id, threadId: `${id}-left`, mainThreadId: `${id}-main`, name: id, title: "", description: "", notifications: true,

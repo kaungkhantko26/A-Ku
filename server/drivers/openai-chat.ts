@@ -90,6 +90,8 @@ interface RuntimeOptions<Config> {
   driverKind: string;
   apiKey: string;
   apiUrl: string;
+  /** This provider accepts Responses requests only, including tool-free chat. */
+  responsesOnly?: boolean;
   models: () => ModelCatalog;
   prepareTurn?: (turn: SendTurnInput, signal: AbortSignal) => Promise<void> | undefined;
   selectedReasoning?: (model: string, variant?: string) => boolean;
@@ -111,7 +113,7 @@ interface RuntimeOptions<Config> {
   /** Cerebras rejects `reasoning_content` and takes `reasoning`. */ reasoningReplayField?: "reasoning_content" | "reasoning";
   /** Sent on reasoning-off by a provider with no `reasoning_effort: "none"`: its own switch, or `{}`. Unset sends "none". */ reasoningOffBody?: (model: string) => Record<string, unknown>;
   contentText?: (content: unknown) => string;
-  billing?: "metered" | "local";
+  billing?: "metered" | "local" | "subscription";
   includeUsageInCompleted?: boolean;
   noBodyError?: string;
   retryScale?: number;
@@ -166,7 +168,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     ending: boolean;
   }>();
   const reasoningReplayRejected = new Set<string>();
-  const routes = createModelRoutes(options.apiUrl);
+  const routes = createModelRoutes(options.apiUrl, options.responsesOnly);
   /** Beside the messages, not on them, so encrypted reasoning never reaches a Chat Completions body, a log or a handoff. */
   const responseOutputs = new WeakMap<OpenAIChatMessage, ResponseItem[]>();
   const assistantReply = (model: string, completion: Completion, content: string | null, toolCalls?: ChatToolCall[]): OpenAIChatMessage => {
@@ -979,7 +981,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       const headerContext: RuntimeHeaderContext = { ...(threadId ? { threadId } : {}), providerInstanceId: input.instanceId };
       const headerSecrets = customHeaderSecrets(options.customHeaders, headerContext);
       try {
-        const route = finalTextOnly && routes.routeFor(model, true) === "responses" ? "responses" : "chat";
+        const route = options.responsesOnly || finalTextOnly && routes.routeFor(model, true) === "responses" ? "responses" : "chat";
         const { text, reasoning, toolCalls, responseOutput } = await completeOn(route,
           [{ role: "user", content: prompt }], model, false, signal, undefined, [], undefined, threadId, { onUsage, maxOutputTokens, headerContext });
         if (toolCalls.length) throw new ChatProtocolError("provider returned tool calls to a text-only helper");

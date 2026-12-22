@@ -1,0 +1,21 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import type { AppState, Bot } from "@/state/store";
+const fixture = vi.hoisted(() => ({ state: {} as AppState, dispatch: vi.fn() }));
+vi.mock("@/state/store-select", () => ({ sameFields: () => true, useStoreSelector: (select: (state: AppState) => unknown) => select(fixture.state), useStoreDispatch: () => fixture.dispatch }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => false }));
+vi.mock("./Avatar", () => ({ BotAvatar: () => createElement("span", { "data-fixture-avatar": true }) }));
+vi.mock("./SidebarFooter", () => ({ SidebarFooter: () => createElement("footer", null, "Connect apps") }));
+vi.mock("./CommandPalette", () => ({ openCommandPalette: vi.fn() }));
+import { AkuSidebar } from "./AkuSidebar";
+import { initialState } from "@/state/store";
+it("shows the assistant and bots without conversation and inbox navigation", () => {
+  const bot = (id: string, name: string, extra: Partial<Bot> = {}): Bot => ({ id, name, threadId: id, mainThreadId: id, title: "", description: "", notifications: true, color: "green", unread: false, modelSelection: { instanceId: "fake", model: "fixture" }, messages: [], ...extra });
+  fixture.state = { ...initialState, bots: [bot("aku", "A Ku", { defaultBot: {} }), bot("orbit", "Orbit"), bot("hidden", "Hidden bot", { hidden: true })], instances: [], selectedId: "orbit", activeView: "chat" };
+  const html = renderToStaticMarkup(AkuSidebar({ open: true, onClose: vi.fn() }));
+  expect(html).toContain("data-aku-sidebar");
+  expect(html).toContain("A Ku"); expect(html).toContain("Orbit");
+  expect(html).toContain("Connect apps");
+  for (const label of ["Recent conversations", "Inbox", "Everyone", "Main", "Hidden bot"]) expect(html).not.toContain(label);
+});

@@ -1225,7 +1225,7 @@ describe("default fleet", () => {
 
   it("adds a separate ChatGPT plan account without copying Codex credentials", () => {
     const cfg: AppConfig = { instances: { codex: { driver: "codex", config: { cli: "/fixture/codex" }, environment: { CODEX_HOME: "/other-account", OPENAI_API_KEY: "not-for-plan" } } } };
-    expect(instanceConfigs(cfg).chatgpt).toMatchObject({ driver: "codex", displayName: "ChatGPT plan", config: { cli: "/fixture/codex", authMode: "chatgpt-plan" }, environment: {} });
+    expect(instanceConfigs(cfg).chatgpt).toMatchObject({ driver: "chatgptChat", displayName: "ChatGPT Chat", config: {}, environment: {} });
     expect(cfg.instances).not.toHaveProperty("chatgpt");
     expect(instanceConfigs({ instances: { standalone: { driver: "fake" } } })).not.toHaveProperty("chatgpt");
   });
@@ -1237,13 +1237,13 @@ describe("default fleet", () => {
       chatgpt: saved,
     } };
     expect(instanceConfigs(cfg).chatgpt).toEqual({
-      driver: "codex", displayName: "Work plan", environment: { CUSTOM: "yes" },
-      config: { authMode: "chatgpt-plan", model: "gpt-fixture", cli: "/fixture/codex" },
+      driver: "chatgptChat", displayName: "ChatGPT Chat", environment: { CUSTOM: "yes" },
+      config: {},
     });
     expect(cfg.instances?.chatgpt).toBe(saved);
     expect(saved.config).not.toHaveProperty("authMode");
     expect(instanceConfigs({ instances: { chatgpt: { driver: "codex" } } }).chatgpt).toMatchObject({
-      displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" },
+      displayName: "ChatGPT Chat", driver: "chatgptChat", config: {},
     });
     expect(instanceConfigs({ instances: { chatgpt: { driver: "codex", config: { managed: { url: "https://billing.example.com" } } } } }).chatgpt?.config).toEqual({
       managed: { url: "https://billing.example.com" },

@@ -1,3 +1,4 @@
+import { OpenAiModeSwitch } from "./OpenAiModeSwitch";
 import { GlmServer, GLM_SETUP_ID } from "./GlmServer";
 import { LocalLlmSetup } from "./LocalLlmSetup";
 import { LOCAL_LLM_SETUP_ID, isLocalLlmInstance } from "../../shared/local-llm";
@@ -932,6 +933,7 @@ export function ModelPicker({
       } : { width: popoverWidth }}
       className={cn("menu-surface z-[80] flex flex-col overflow-hidden", motion.className)}
     >
+      <OpenAiModeSwitch instances={instances} selected={selection.instanceId} busy={Boolean(bot.busy)} onPick={pick} onSetUp={openFull} />
       {(bot.busy || !simpleMenu) && <UsageMenuRows engine={selection.instanceId} />}
       {bot.busy ? <BusyModelMenu bot={shown} threadId={threadId} variants={Boolean(active?.capabilities?.modelVariants)} /> : simpleMenu ? (
         <SimpleModelMenu

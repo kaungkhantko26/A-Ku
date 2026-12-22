@@ -189,6 +189,7 @@ export function ProviderMark({ driverKind, size, className }: IconProps & { driv
     case "meta":
     case "museCode":
       return <PresetProviderMark preset="meta" size={size} className={className} />;
+    case "chatgptChat":
     case "codex":
       return <CodexMark size={size} className={className} />;
     case "kimiAgent":

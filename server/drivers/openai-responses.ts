@@ -42,15 +42,16 @@ export function isOpenAIAddress(apiUrl: string): boolean {
 
 /** Each model only moves forward (chat, responses, chat-reasoning-off), so a resend can never loop. A call without tools
  * never meets the refusal and stays on Chat Completions. */
-export function createModelRoutes(apiUrl: string) {
+export function createModelRoutes(apiUrl: string, responsesOnly = false) {
   const servesResponses = isOpenAIAddress(apiUrl);
   const routes = new Map<string, ModelRoute>();
   const noSummaries = new Set<string>();
   return {
-    routeFor: (model: string, hasTools: boolean): ModelRoute => hasTools ? routes.get(model) ?? "chat" : "chat",
+    routeFor: (model: string, hasTools: boolean): ModelRoute => responsesOnly ? "responses" : hasTools ? routes.get(model) ?? "chat" : "chat",
     summaries: (model: string) => !noSummaries.has(model),
     /** False when the model has nothing left to try. */
     advance(model: string, refusal: RouteRefusal): boolean {
+      if (responsesOnly) return false;
       const route = routes.get(model) ?? "chat";
       if (refusal === "summaries-refused") {
         if (noSummaries.has(model)) return false;

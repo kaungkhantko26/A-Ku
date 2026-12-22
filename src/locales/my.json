@@ -648,5 +648,10 @@
   "akuMcp.copy": "ချိတ်ဆက်မှုဆက်တင်ကူးရန်",
   "akuMcp.config": "A Ku MCP ချိတ်ဆက်မှုဆက်တင်",
   "akuMcp.where": "Claude Desktop သို့မဟုတ် Cursor ၏ MCP ဆက်တင်များတွင် ဤ mcpServers ကို ထည့်ပါ။ ဤ Mac ပေါ်တွင်သာ A Ku ကိရိယာများကို သုံးနိုင်သည်။ အများသုံး URL မဟုတ်ပါ။",
-  "akuMcp.failed": "ဒေသတွင်း MCP ဆက်တင်ကို မဖွင့်နိုင်ပါ။ A Ku ကို ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။"
+  "akuMcp.failed": "ဒေသတွင်း MCP ဆက်တင်ကို မဖွင့်နိုင်ပါ။ A Ku ကို ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။",
+  "chatMode.group": "စကားပြော သို့မဟုတ် အေးဂျင့် ရွေးရန်",
+  "chatMode.agent": "Codex အေးဂျင့်",
+  "chatMode.chat": "ChatGPT စကားပြော",
+  "chatMode.agentHint": "ဖိုင်၊ ကွန်မန်းနှင့် ကိရိယာများ",
+  "chatMode.chatHint": "စကားပြောသာ · လုပ်ဆောင်ချက်မရှိ"
 }

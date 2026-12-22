@@ -1116,6 +1116,11 @@ export function instanceConfigs(cfg: AppConfig): InstanceConfigMap {
   }
   const chatgpt = withChatGptPlanDefaults(map.chatgpt, map.codex);
   if (chatgpt) map.chatgpt = chatgpt;
+  for (const [id, saved] of Object.entries(map)) {
+    if (id !== "chatgpt" && saved.driver === "codex" && (saved.config as { authMode?: unknown } | undefined)?.authMode === "chatgpt-plan") {
+      map[id] = withChatGptPlanDefaults(saved, map.codex)!;
+    }
+  }
   for (const [id, sourceEntry] of Object.entries(map)) {
     // Copy: writing into the caller's persisted entry would freeze the workspace URL into it.
     const entry = { ...sourceEntry };
