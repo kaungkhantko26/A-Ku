@@ -200,7 +200,7 @@ let mcpReport = null;
 if (listening) {
   const mcp = spawn(process.execPath, [join(staging, "server", "mcp-server.js")], {
     cwd: staging,
-    env: fixtureEnv,
+    env: { ...fixtureEnv, A_KU_URL: `http://127.0.0.1:${port}` },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let stdout = "";
@@ -526,7 +526,7 @@ if (
   mcpReport.error ||
   mcpReport.exit?.timeout ||
   mcpReport.exit?.code !== 0 ||
-  mcpReport.responses?.find((response) => response.id === 1)?.result?.serverInfo?.name !== "openmausbot-mcp" ||
+  mcpReport.responses?.find((response) => response.id === 1)?.result?.serverInfo?.name !== "a-ku-mcp" ||
   mcpReport.responses?.find((response) => response.id === 2)?.result?.structuredContent?.status !== "connected" ||
   JSON.stringify(mcpReport.responses?.find((response) => response.id === 3)?.result) !== "{}"
 ) {

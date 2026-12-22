@@ -9664,7 +9664,7 @@
   "grokMove.connect.where": "In Grok Bot, open Connect apps, choose Add a custom connector at the bottom, name it A Ku, paste this as the Server URL, then choose Add plugin. Then add the A Ku bot and ask it to move your Bots.",
   "grokMove.connect.privacy": "The link stays on until you turn it off in Settings, and it never changes. What your agents send passes through {app}'s own service on the way to this computer and is not kept there. Anyone who has the link can send Bots and tasks here, so keep it to yourself.",
   "grokMove.connector.title": "A Ku MCP",
-  "grokMove.connector.where": "Add it to your agent as a remote MCP server. In Claude Code, run: claude mcp add --transport http mausbot <your link>. In Grok Bot, open Connect apps, choose Add a custom connector, and paste it as the Server URL.",
+  "grokMove.connector.where": "Add it to your agent as a remote MCP server. In Claude Code, run: claude mcp add --transport http a-ku <your link>. In Grok Bot, open Connect apps, choose Add a custom connector, and paste it as the Server URL.",
   "grokMove.connector.off": "Lets your agents, like Claude Code, Codex, Cursor or Grok Bot, hand tasks to {app}.",
   "grokMove.connector.on": "On. The link never changes, so you add it to your agent once.",
   "grokMove.connector.connecting": "On, but {app} can't get online right now, so your agents can't reach it. It keeps trying, and the link stays the same.",
@@ -14734,5 +14734,10 @@
   "botIdentity.editTitle": "Edit bot",
   "botIdentity.moreSettings": "More settings",
   "botIdentity.namePlaceholder": "Name your bot",
-  "botIdentity.createTitle": "Create new bot"
+  "botIdentity.createTitle": "Create new bot",
+  "akuMcp.local": "Local connection for apps on this Mac. Keep A Ku running.",
+  "akuMcp.copy": "Copy configuration",
+  "akuMcp.config": "A Ku MCP configuration",
+  "akuMcp.where": "In Claude Desktop or Cursor, add this mcpServers entry to your MCP settings. It lets that app use your A Ku tools locally. This is not a public URL. Copy the configuration again if you move A Ku to another folder.",
+  "akuMcp.failed": "Could not load the local MCP configuration. Restart A Ku and try again."
 }

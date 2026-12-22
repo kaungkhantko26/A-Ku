@@ -9537,7 +9537,7 @@
   "grokMove.connect.where": "Open in Grok Bot Connect apps, kies onderaan Add a custom connector, noem hem A Ku, plak dit als Server URL en kies Add plugin. Voeg daarna de A Ku-bot toe en vraag hem je Bots te verhuizen.",
   "grokMove.connect.privacy": "De link blijft aan tot je hem uitzet in Instellingen, en hij verandert nooit. Wat je agents sturen, gaat via de eigen dienst van {app} naar deze computer en wordt daar niet bewaard. Iedereen met de link kan hier Bots en taken naartoe sturen, dus houd hem voor jezelf.",
   "grokMove.connector.title": "A Ku MCP",
-  "grokMove.connector.where": "Voeg hem toe aan je agent als externe MCP-server. Voer in Claude Code uit: claude mcp add --transport http mausbot <your link>. Open in Grok Bot Connect apps, kies Add a custom connector en plak hem als Server URL.",
+  "grokMove.connector.where": "Voeg hem toe aan je agent als externe MCP-server. Voer in Claude Code uit: claude mcp add --transport http a-ku <your link>. Open in Grok Bot Connect apps, kies Add a custom connector en plak hem als Server URL.",
   "grokMove.connector.off": "Hiermee kunnen je agents, zoals Claude Code, Codex, Cursor of Grok Bot, taken doorgeven aan {app}.",
   "grokMove.connector.on": "Aan. De link verandert nooit, dus je voegt hem één keer toe aan je agent.",
   "grokMove.connector.connecting": "Aan, maar {app} kan nu niet online komen, dus je agents kunnen het niet bereiken. Het blijft het proberen en de link blijft hetzelfde.",

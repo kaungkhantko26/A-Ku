@@ -13545,7 +13545,7 @@
   "botAccess.departmentHint": "Le persone in {department} e chi è stato aggiunto qui sopra possono trovarlo.",
   "botAccess.toast.department": "Ora solo le persone in {department} e chi è stato aggiunto possono trovarlo",
   "grokMove.connect.privacy": "Il link resta attivo finché non lo disattivi nelle Impostazioni e non cambia mai. Ciò che inviano i tuoi agenti passa dal servizio di {app} per arrivare a questo computer e non viene conservato lì. Chiunque abbia il link può inviare Bot e attività qui, quindi tienilo per te.",
-  "grokMove.connector.where": "Aggiungilo al tuo agente come server MCP remoto. In Claude Code, esegui: claude mcp add --transport http mausbot <your link>. In Grok Bot, apri Connect apps, scegli Add a custom connector e incollalo come Server URL.",
+  "grokMove.connector.where": "Aggiungilo al tuo agente come server MCP remoto. In Claude Code, esegui: claude mcp add --transport http a-ku <your link>. In Grok Bot, apri Connect apps, scegli Add a custom connector e incollalo come Server URL.",
   "grokMove.connector.off": "Permette ai tuoi agenti, come Claude Code, Codex, Cursor o Grok Bot, di passare attività a {app}.",
   "grokMove.connector.on": "Attivo. Il link non cambia mai, quindi lo aggiungi al tuo agente una volta sola.",
   "grokMove.connector.connecting": "Attivo, ma {app} al momento non riesce a collegarsi a internet, quindi i tuoi agenti non possono raggiungerlo. Continua a riprovare e il link resta lo stesso.",

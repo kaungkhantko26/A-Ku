@@ -4,7 +4,7 @@
   "botPanel.jobs.title": "Bitmemiş işler",
   "botPanel.jobs.prompt": "Kaldığın yerden devam et.",
   "grokMove.connector.title": "A Ku MCP",
-  "grokMove.connector.where": "Bağlantıyı ajanınıza uzak bir MCP sunucusu olarak ekleyin. Claude Code’da şu komutu çalıştırın: claude mcp add --transport http mausbot <your link>. Grok Bot’ta Uygulamaları bağla → Özel bağlayıcı ekle bölümünü açıp bağlantıyı sunucu URL’si olarak yapıştırın.",
+  "grokMove.connector.where": "Bağlantıyı ajanınıza uzak bir MCP sunucusu olarak ekleyin. Claude Code’da şu komutu çalıştırın: claude mcp add --transport http a-ku <your link>. Grok Bot’ta Uygulamaları bağla → Özel bağlayıcı ekle bölümünü açıp bağlantıyı sunucu URL’si olarak yapıştırın.",
   "grokMove.connector.off": "Claude Code, Codex, Cursor veya Grok Bot gibi aracılarınızın görevleri {app}'ye devretmesine olanak tanır.",
   "grokMove.connector.on": "Açık. Bağlantı asla değişmez, bu nedenle onu temsilcinize bir kez eklersiniz.",
   "grokMove.connector.connecting": "Açık, ancak {app} şu anda çevrimiçi olamıyor, dolayısıyla temsilcileriniz ona ulaşamıyor. Denemeye devam ediyor ve bağlantı aynı kalıyor.",

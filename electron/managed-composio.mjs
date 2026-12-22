@@ -28,7 +28,7 @@ export function ownComposioKey(credentials, environment = process.env) {
 export function managedComposioBrokerUrl(configured, shipped) {
   if (managedComposioBrokerOff()) return "";
   const explicit = typeof configured === "string" ? configured.trim() : "";
-  return normalizeManagedComposioBrokerUrl(explicit || (shipped ? DEFAULT_MANAGED_COMPOSIO_BROKER_URL : ""));
+  return normalizeManagedComposioBrokerUrl(explicit);
 }
 
 export function normalizeManagedComposioBrokerUrl(value) {

@@ -8933,7 +8933,7 @@
   "grokMove.connect.where": "Grok Bot で「Connect apps」を開き、下部の「Add a custom connector」を選んで名前を A Ku にし、このリンクを「Server URL」に貼り付けて「Add plugin」を選びます。次に A Ku ボットを追加し、ボットの移行を頼んでください。",
   "grokMove.connect.privacy": "このリンクは、設定でオフにするまでオンのままで、変わることはありません。エージェントが送るものは、{app} 自身のサービスを経由してこのコンピューターに届き、そこには保存されません。リンクを持っている人は誰でも、ここにボットやタスクを送れるので、自分だけのものにしておいてください。",
   "grokMove.connector.title": "A Ku MCP",
-  "grokMove.connector.where": "エージェントにリモート MCP サーバーとして追加します。Claude Code では次を実行します：claude mcp add --transport http mausbot <your link>。Grok Bot では「Connect apps」を開き、「Add a custom connector」を選んで、Server URL として貼り付けます。",
+  "grokMove.connector.where": "エージェントにリモート MCP サーバーとして追加します。Claude Code では次を実行します：claude mcp add --transport http a-ku <your link>。Grok Bot では「Connect apps」を開き、「Add a custom connector」を選んで、Server URL として貼り付けます。",
   "grokMove.connector.off": "Claude Code、Codex、Cursor、Grok Bot などのエージェントから、{app} にタスクを任せられるようにします。",
   "grokMove.connector.on": "オン。リンクは変わらないので、エージェントへの追加は一度だけで済みます。",
   "grokMove.connector.connecting": "オンですが、{app} が今はオンラインになれないため、エージェントから届きません。接続を試し続けており、リンクは変わりません。",

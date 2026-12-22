@@ -2061,6 +2061,13 @@ ipcMain.handle("clipboard:write-text", localOnly("clipboard:write-text", (_event
 installFolderPickers({ ipcMain, dialog, windowFor: windowOf, mainWindow: () => mainWindow, remote: () => Boolean(desktopRemoteAccess), t: nativeT });
 
 // Secrets are never read, and the report is redacted again on the way out.
+ipcMain.handle("app:local-mcp-config", localOnly("app:local-mcp-config", () => ({
+  mcpServers: { "a-ku": {
+    command: process.execPath,
+    args: [app.isPackaged ? path.join(process.resourcesPath, "server", "mcp-server.js") : path.join(__dirname, "..", "dist-server", "mcp-server.js")],
+    env: { ELECTRON_RUN_AS_NODE: "1", A_KU_URL: `http://127.0.0.1:${SERVER_PORT}` },
+  } },
+})));
 ipcMain.handle("desktop:export-diagnostics", localOrHome("desktop:export-diagnostics", async (event) => {
   const owner = windowOf(event.sender) ?? undefined;
   const report = await gatherDiagnostics();

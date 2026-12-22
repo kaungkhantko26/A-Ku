@@ -27,3 +27,9 @@ Installers appear in `release/`. Local builds are unsigned and not notarized. De
 ## Attribution
 
 A Ku is derived from [OpenMausBot by Milind Soni](https://github.com/milind-soni/OpenMausBot), under Apache-2.0. Original copyright, LICENSE, NOTICE, and third-party notices remain applicable. The separately licensed enterprise module is not included. A Ku is an independent personal fork; its branding does not imply ownership of upstream code or provider services.
+
+## Local A Ku MCP
+
+In **Settings → Import & export → A Ku MCP**, copy the configuration into Claude Desktop or Cursor's MCP settings. The server is named `a-ku`, runs from the installed app, and connects only to A Ku's local workspace. Keep A Ku open. Recopy the configuration after moving the app to another folder.
+
+The personal build no longer registers automatically with the upstream hosted MCP/connected-apps relay. A public MCP URL needs an independently deployed relay and domain; changing the displayed hostname cannot create that service. Existing own-key connections remain available. A relay can be explicitly configured for self-hosting.

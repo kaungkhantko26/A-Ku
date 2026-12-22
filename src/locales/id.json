@@ -9346,7 +9346,7 @@
   "grokMove.connect.title": "Hubungkan Grok Bot",
   "grokMove.connect.hint": "Bot Anda mengirim pengaturannya sendiri ke sini, sekaligus. Atau gunakan dua langkah di bawah.",
   "grokMove.connector.title": "A Ku MCP",
-  "grokMove.connector.where": "Tambahkan ke agen Anda sebagai server MCP jarak jauh. Di Claude Code, jalankan: claude mcp add --transport http mausbot <your link>. Di Grok Bot, buka Connect apps, pilih Add a custom connector, lalu tempelkan sebagai Server URL.",
+  "grokMove.connector.where": "Tambahkan ke agen Anda sebagai server MCP jarak jauh. Di Claude Code, jalankan: claude mcp add --transport http a-ku <your link>. Di Grok Bot, buka Connect apps, pilih Add a custom connector, lalu tempelkan sebagai Server URL.",
   "grokMove.connector.off": "Memungkinkan agen Anda, seperti Claude Code, Codex, Cursor, atau Grok Bot, menyerahkan tugas ke {app}.",
   "grokMove.connector.on": "Aktif. Tautan tidak pernah berubah, jadi Anda cukup menambahkannya ke agen sekali saja.",
   "grokMove.connector.connecting": "Aktif, tetapi {app} tidak dapat online saat ini, sehingga agen Anda tidak dapat menjangkaunya. Aplikasi terus mencoba, dan tautan tetap sama.",

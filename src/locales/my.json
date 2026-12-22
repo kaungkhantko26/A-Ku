@@ -643,5 +643,10 @@
   "botIdentity.moreSettings": "နောက်ထပ်ဆက်တင်များ",
   "botIdentity.namePlaceholder": "ဘော့အမည်ထည့်ပါ",
   "botIdentity.color": "အရောင်",
-  "botIdentity.createTitle": "ဘော့အသစ်ဖန်တီးရန်"
+  "botIdentity.createTitle": "ဘော့အသစ်ဖန်တီးရန်",
+  "akuMcp.local": "ဤ Mac ရှိ အက်ပ်များအတွက် ဒေသတွင်းချိတ်ဆက်မှု။ A Ku ကို ဖွင့်ထားပါ။",
+  "akuMcp.copy": "ချိတ်ဆက်မှုဆက်တင်ကူးရန်",
+  "akuMcp.config": "A Ku MCP ချိတ်ဆက်မှုဆက်တင်",
+  "akuMcp.where": "Claude Desktop သို့မဟုတ် Cursor ၏ MCP ဆက်တင်များတွင် ဤ mcpServers ကို ထည့်ပါ။ ဤ Mac ပေါ်တွင်သာ A Ku ကိရိယာများကို သုံးနိုင်သည်။ အများသုံး URL မဟုတ်ပါ။",
+  "akuMcp.failed": "ဒေသတွင်း MCP ဆက်တင်ကို မဖွင့်နိုင်ပါ။ A Ku ကို ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။"
 }

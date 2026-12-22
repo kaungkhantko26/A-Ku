@@ -51,7 +51,7 @@ export function GrokLink({ url, where = "grokMove.connect.where", label = "grokM
 /** Settings → Import & export: the link any agent adds as an MCP server, on until it is turned off, and the last tasks
  * handed off through it. The desktop app's own server and a personal My Cloud make it: everywhere else the row stays,
  * inert, and says where to go. */
-export function GrokConnectorPart() {
+function HostedGrokConnectorPart() {
   const store = useStoreRef(), dispatch = store.dispatch;
   const showThreads = useShowThreads();
   const myCloud = useStoreSelector((state) => state.config?.cloudHome === true && !state.config.team);
@@ -124,4 +124,32 @@ export function GrokConnectorPart() {
       )}
     </div></SettingsRows></SettingsGroup>
   );
+}
+
+
+export function GrokConnectorPart() {
+  return window.ogb?.app?.localMcpConfig ? <LocalAkuMcp /> : <HostedGrokConnectorPart />;
+}
+
+function LocalAkuMcp() {
+  const [config, setConfig] = useState("");
+  const [failed, setFailed] = useState(false);
+  const copied = useCopyFeedback(config);
+  useEffect(() => {
+    let live = true;
+    void window.ogb?.app?.localMcpConfig?.().then(value => {
+      if (live) setConfig(JSON.stringify(value, null, 2));
+    }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, []);
+  return <SettingsGroup label={t("grokMove.connector.group")} block="a-ku-mcp"><SettingsRows>
+    <SettingRow title={t("grokMove.connector.title")} subtitle={t("akuMcp.local")} leading={<SettingsMark><Plug size={18} /></SettingsMark>}>
+      <button type="button" className="ui-button" disabled={!config} onClick={copied.copy}>{copied.state === "copied" ? <Check size={14} /> : <Copy size={14} />}{t("akuMcp.copy")}</button>
+    </SettingRow>
+    <div className="space-y-2 px-4 pb-4">
+      {config && <textarea readOnly aria-label={t("akuMcp.config")} value={config} rows={11} className="w-full resize-none rounded-xl border border-hairline bg-control p-3 font-mono text-[12px] text-ink" />}
+      <p className={LINE}>{t("akuMcp.where")}</p>
+      {failed && <p role="alert" className="text-[13px] text-danger">{t("akuMcp.failed")}</p>}
+    </div>
+  </SettingsRows></SettingsGroup>;
 }
