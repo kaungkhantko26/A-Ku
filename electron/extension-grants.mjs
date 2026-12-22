@@ -280,7 +280,7 @@ export function createGrantIssuers({ fetch: plainFetch, cookieFetch, account, as
     async identity(place) {
       const described = await json(await plainFetch(`${place.origin}/.well-known/openmausbot/environment`, { cache: "no-store", redirect: "error", credentials: "omit", signal: AbortSignal.timeout(ISSUER_MS) }));
       const id = described.ok ? described.body?.environmentId : null;
-      if (typeof id !== "string" || !/^[\w-]{1,128}$/.test(id)) throw new Error("not an OpenMausBot place");
+      if (typeof id !== "string" || !/^[\w-]{1,128}$/.test(id)) throw new Error("not an A Ku place");
       return { environmentId: id, binds: described.body?.capabilities?.extension?.bind === true };
     },
     async pair(place, { installation, renewal }) {
