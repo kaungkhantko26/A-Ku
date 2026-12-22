@@ -12,7 +12,7 @@ export const BOT_BODY_IDS = [...MASCOT_BODY_IDS, ...CARVED_BODY_IDS, ...OBJECT_B
 export type BotBodyId = (typeof BOT_BODY_IDS)[number];
 
 /** The bodies a look picker always offers, in its order: the shapes, then the objects. */
-export const EVERYDAY_BODY_IDS = [...MASCOT_BODY_IDS, ...OBJECT_BODY_IDS] as const;
+export const EVERYDAY_BODY_IDS = [...MASCOT_BODY_IDS.filter(id => id !== "cursor"), ...OBJECT_BODY_IDS] as const;
 
 export const botBodySchema = z.enum(BOT_BODY_IDS);
 
