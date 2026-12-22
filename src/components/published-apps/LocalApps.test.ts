@@ -109,6 +109,11 @@ describe("saved apps on the apps page", () => {
     expect(host.querySelector("[data-apps-empty]")?.textContent).toBe("No apps yetAsk a bot to build a page, then save it as an app or publish it.");
     expect(host.querySelector("[data-local-apps-empty]")).toBeNull();
     expect(host.textContent).not.toContain("Nothing published yet");
+    expect(host.textContent).not.toContain("Ledger");
+    expect(host.textContent).not.toContain("Cohorts");
+    expect(host.textContent).not.toContain("Fleet control");
+    expect(host.textContent).not.toContain("Rowfall");
+    expect(host.textContent).not.toContain("Sample");
   });
 
   it("words the place as this Cloud on a Cloud", async () => {

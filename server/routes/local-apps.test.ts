@@ -12,7 +12,7 @@ import type { ModelSelection } from "../contracts.ts";
 import { json, readBody } from "../harness/http.ts";
 import { createLocalApps, type LocalApps } from "../local-apps/service.ts";
 import { readRemovedStarters, type StarterSource } from "../local-apps/starters.ts";
-import { localAppDocRefs, localAppsFile } from "../local-apps/store.ts";
+import { localAppDocRefs, localAppsFile, LocalAppsStore } from "../local-apps/store.ts";
 import { appDocRefs } from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
@@ -90,6 +90,23 @@ async function fixture(seen: (person: string, threadId: string) => boolean = () 
 }
 
 describe("local apps", () => {
+  it("lists no sample apps by default, drops unedited built-in samples already saved, and still lists a saved app", async () => {
+    const store = new LocalAppsStore(DATA_DIR);
+    const own = store.add({ name: "Sales board", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: "a".repeat(64), at: 1 }], manifest: { name: "Sales board" } });
+    store.append([
+      { id: "la_starter_ledger__", name: "Ledger", botId: "", threadId: "", messageId: "la_starter_ledger__", sample: true, versions: [{ rev: 0, doc: "b".repeat(64), at: 1 }], createdAt: 1, updatedAt: 1, manifest: { name: "Ledger" } },
+      { id: "la_starter_cohorts_", name: "Cohorts", botId: "", threadId: "", messageId: "la_starter_cohorts_", sample: true, versions: [{ rev: 0, doc: "c".repeat(64), at: 1 }], createdAt: 1, updatedAt: 1, manifest: { name: "Cohorts" } },
+      { id: "la_starter_fleet___", name: "Fleet control", botId: "", threadId: "", messageId: "la_starter_fleet___", sample: true, versions: [{ rev: 0, doc: "d".repeat(64), at: 1 }], createdAt: 1, updatedAt: 1, manifest: { name: "Fleet control" } },
+      { id: "la_starter_bigtable", name: "Rowfall", botId: "", threadId: "", messageId: "la_starter_bigtable", sample: true, versions: [{ rev: 0, doc: "e".repeat(64), at: 1 }], createdAt: 1, updatedAt: 1, manifest: { name: "Rowfall" } },
+    ]);
+    const { page, save, call } = await fixture();
+    expect((await call("GET", "/api/local-apps")).body.apps.map((app: { id: string; sample?: boolean }) => [app.id, app.sample])).toEqual([[own.id, undefined]]);
+    const saved = await save(page());
+    expect(saved.status).toBe(201);
+    expect((await call("GET", "/api/local-apps")).body.apps.map((app: { id: string }) => app.id)).toEqual([saved.body.app.id, own.id]);
+    expect((await call("GET", "/api/local-apps")).body.apps.some((app: { sample?: boolean }) => app.sample)).toBe(false);
+  });
+
   it("saves a page as an app with its title, and saving it again answers with the same app", async () => {
     const { page, save, call } = await fixture();
     const messageId = page();

@@ -2,7 +2,7 @@
 // packaged app ships no node_modules. Entry points keep their exact relative
 // paths under dist-server, where the server locates each proxy by path.
 import { build } from "esbuild";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { shipAboutDocs } from "../server/self-help.ts";
@@ -217,9 +217,6 @@ copyFileSync(join(root, "scripts", "desktop-server-entry.mjs"), join(outdir, "de
 const catalogSnapshot = join(outdir, "model-catalog", "models-dev.snapshot.json");
 mkdirSync(dirname(catalogSnapshot), { recursive: true });
 copyFileSync(join(server, "model-catalog", "models-dev.snapshot.json"), catalogSnapshot);
-
-// The starter apps' pages (server/local-apps/starters.ts), read from local-apps/starters/ beside the bundle.
-cpSync(join(server, "local-apps", "starters"), join(outdir, "local-apps", "starters"), { recursive: true });
 
 // Qwen loads this with NODE_OPTIONS=--require before its own code (server/drivers/acp/stdio-write-guard.ts).
 // Copied, not bundled: Node's --require loads CommonJS, and the path has to exist inside the bot box.

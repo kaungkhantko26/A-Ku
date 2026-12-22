@@ -8,7 +8,7 @@ import { appRow } from "../chat-apps.ts";
 import { createPageFiles, PAGE_FILES_PREFIX, type PageFilesViewer } from "../page-files.ts";
 import type { Message, StoreChange } from "../store.ts";
 import type { MausColor } from "../../shared/wire.ts";
-import { rememberRemovedStarter, seedStarterApps, type StarterSource } from "./starters.ts";
+import { rememberRemovedStarter, retireUneditedStarterApps, seedStarterApps, type StarterSource } from "./starters.ts";
 import { LocalAppsStore, type LocalAppRecord, type LocalAppVersion } from "./store.ts";
 
 /** Where a saved folder page's files load from. They answer while the app still keeps that version, whatever became of
@@ -77,12 +77,13 @@ export function createLocalApps(deps: {
   /** Asked soon after an app is removed, so the versions only it kept are cleared. */
   sweep?(): void;
   now?(): number;
-  /** The sample apps added at start unless the person removed them. */
+  /** Sample apps added at start unless the person removed them. */
   starters?: StarterSource;
 }): LocalApps {
   const store = new LocalAppsStore(deps.dataDir);
   const now = deps.now ?? Date.now;
   if (deps.starters) seedStarterApps({ store, docs: deps.docs, dataDir: deps.dataDir, source: deps.starters, now: now() });
+  if (retireUneditedStarterApps({ store, dataDir: deps.dataDir }) && deps.sweep) deps.sweep();
   const files = createPageFiles({ docs: deps.docs });
   let sweepTimer: ReturnType<typeof setTimeout> | null = null;
 

@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LOCAL_APP_ID } from "../../shared/local-apps.ts";
 import { AppDocs } from "../app-docs.ts";
 import { createLocalApps } from "./service.ts";
-import { bundledStarterApps, removedStartersFile, STARTER_APPS, type StarterApp, type StarterSource } from "./starters.ts";
-import { localAppsFile, LocalAppsStore } from "./store.ts";
+import { readRemovedStarters, removedStartersFile, STARTER_APPS, type StarterApp, type StarterSource } from "./starters.ts";
+import { localAppsFile, LocalAppsStore, type LocalAppRecord } from "./store.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -18,47 +18,63 @@ const TWO: StarterApp[] = [
   { id: "la_starter_one_____", name: "One", file: "one.html" },
   { id: "la_starter_two_____", name: "Two", file: "two.html" },
 ];
-const pages = (html: Record<string, string>): StarterSource => ({ apps: TWO, html: (app) => html[app.file] ?? null });
+const pages = (html: Record<string, string>): StarterSource => ({ apps: TWO, html: (app) => (app.file ? html[app.file] ?? null : null) });
 const open = (dataDir: string, starters?: StarterSource) => {
   const apps = createLocalApps({ chat, docs: new AppDocs(join(dataDir, "app-docs")), dataDir, ...(starters ? { starters } : {}), now: () => 1_000 });
   return apps;
 };
+const DOC = "a".repeat(64);
+const sample = (id: string, name: string, more: Partial<LocalAppRecord> = {}): LocalAppRecord => ({
+  id, name, botId: "", threadId: "", messageId: id, sample: true, versions: [{ rev: 0, doc: DOC, at: 1 }],
+  createdAt: 1, updatedAt: 1, manifest: { name }, ...more,
+});
 
 describe("starter apps", () => {
-  it("ship four pages with fixed ids, each found where the server looks", () => {
+  it("keep the four built-in ids and the names they came with, so leftovers can be recognised", () => {
     expect(STARTER_APPS).toHaveLength(4);
     expect(new Set(STARTER_APPS.map((app) => app.id)).size).toBe(STARTER_APPS.length);
-    const source = bundledStarterApps();
-    for (const app of STARTER_APPS) {
-      expect(app.id).toMatch(LOCAL_APP_ID);
-      expect(source.html(app), app.file).toBeTruthy();
-    }
-  });
-
-  it("have short names, each page titled with its name, and remember the long names they came with", () => {
+    for (const app of STARTER_APPS) expect(app.id).toMatch(LOCAL_APP_ID);
     expect(STARTER_APPS.map(({ id, name, was }) => ({ id, name, was }))).toEqual([
       { id: "la_starter_ledger__", name: "Ledger", was: ["Ledger · household & studio accounts"] },
       { id: "la_starter_cohorts_", name: "Cohorts", was: ["Cohorts · Q3 activation review"] },
       { id: "la_starter_fleet___", name: "Fleet control", was: ["Corridor · Fleet control"] },
       { id: "la_starter_bigtable", name: "Rowfall", was: ["Rowfall · orders"] },
     ]);
-    const source = bundledStarterApps();
-    for (const app of STARTER_APPS) expect(source.html(app), app.file).toContain(`<title>${app.name}</title>`);
   });
 
-  it("make no outside request, keep nothing in the browser, and say they are sample data", () => {
-    const source = bundledStarterApps();
-    for (const app of STARTER_APPS) {
-      const html = source.html(app)!;
-      expect(html.match(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'`)]*/gi)?.filter((url) => url !== "http://www.w3.org/2000/svg") ?? [], app.file).toEqual([]);
-      expect(html, app.file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|window\.hero|window\.__|fonts\.googleapis|\bfetch\(|XMLHttpRequest|WebSocket|mausbot\./);
-      expect(html, app.file).toMatch(/sample data/i);
-    }
+  it("are not added on a fresh start, and a saved app of the person's own still lists", () => {
+    const dir = fresh();
+    const own = new LocalAppsStore(dir).add({ name: "Mine", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: DOC, at: 0 }], manifest: { name: "Mine" } });
+    const apps = open(dir);
+    expect(apps.list().map((app) => app.id)).toEqual([own.id]);
+    expect(apps.list().some((app) => app.sample)).toBe(false);
+    expect(open(fresh()).list()).toEqual([]);
+  });
+
+  it("drop unedited built-in samples already saved, including the long names they came with, and leave renamed samples and the person's apps", () => {
+    const dir = fresh();
+    const store = new LocalAppsStore(dir);
+    const own = store.add({ name: "Ledger", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: DOC, at: 0 }], manifest: { name: "Ledger" } });
+    store.append([
+      sample("la_starter_ledger__", "Ledger"),
+      sample("la_starter_cohorts_", "Cohorts · Q3 activation review"),
+      sample("la_starter_fleet___", "Fleet control"),
+      sample("la_starter_bigtable", "Rowfall", { name: "Our orders", manifest: { name: "Our orders" } }),
+    ]);
+    const apps = open(dir);
+    expect(apps.list().map((app) => [app.id, app.name])).toEqual([
+      [own.id, "Ledger"],
+      ["la_starter_bigtable", "Our orders"],
+    ]);
+    expect(readRemovedStarters(dir)).toEqual(new Set(["la_starter_ledger__", "la_starter_cohorts_", "la_starter_fleet___"]));
+    const written = readFileSync(localAppsFile(dir), "utf8");
+    expect(open(dir).list().map((app) => app.id)).toEqual([own.id, "la_starter_bigtable"]);
+    expect(readFileSync(localAppsFile(dir), "utf8")).toBe(written);
   });
 
   it("are added once after the person's own apps, from no bot and no chat", () => {
     const dir = fresh();
-    const own = new LocalAppsStore(dir).add({ name: "Mine", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: "a".repeat(64), at: 0 }], manifest: { name: "Mine" } });
+    const own = new LocalAppsStore(dir).add({ name: "Mine", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: DOC, at: 0 }], manifest: { name: "Mine" } });
     const apps = open(dir, pages({ "one.html": "<h1>One</h1>", "two.html": "<h1>Two</h1>" }));
     expect(apps.list().map((app) => app.id)).toEqual([own.id, ...TWO.map((app) => app.id)]);
     const one = apps.view(apps.get(TWO[0]!.id)!);
@@ -123,7 +139,7 @@ describe("starter apps", () => {
 
   it("leave an app of the person's own alone even when it has a starter's old name", () => {
     const dir = fresh();
-    const own = new LocalAppsStore(dir).add({ name: "One · the long name", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: "a".repeat(64), at: 0 }], manifest: { name: "One · the long name" } });
+    const own = new LocalAppsStore(dir).add({ name: "One · the long name", botId: "b1", threadId: "t1", messageId: "m1", versions: [{ rev: 0, doc: DOC, at: 0 }], manifest: { name: "One · the long name" } });
     const apps = open(dir, { apps: [{ ...TWO[0]!, was: ["One · the long name"] }], html: () => "<h1>One</h1>" });
     expect(apps.get(own.id)?.name).toBe("One · the long name");
     expect(apps.get(TWO[0]!.id)?.name).toBe("One");

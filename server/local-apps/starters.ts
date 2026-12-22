@@ -1,47 +1,31 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { LOCAL_APP_ID } from "../../shared/local-apps.ts";
 import type { AppDocs } from "../app-docs.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import type { LocalAppRecord, LocalAppsStore } from "./store.ts";
 
-/** A sample app every computer and Cloud starts with. Its id never changes: removing it is remembered by that id. */
+/** A built-in sample app. Its id never changes: removing it is remembered by that id. */
 export interface StarterApp {
   id: string;
   name: string;
-  /** The page, a file in the starters folder. */
-  file: string;
+  file?: string;
   /** Names it came with in earlier releases: one still kept exactly as it came takes `name` at the next start, while a
    * name the person gave it stays. */
   was?: readonly string[];
 }
 
 export const STARTER_APPS: readonly StarterApp[] = [
-  { id: "la_starter_ledger__", name: "Ledger", file: "ledger.html", was: ["Ledger · household & studio accounts"] },
-  { id: "la_starter_cohorts_", name: "Cohorts", file: "cohorts.html", was: ["Cohorts · Q3 activation review"] },
-  { id: "la_starter_fleet___", name: "Fleet control", file: "fleet.html", was: ["Corridor · Fleet control"] },
-  { id: "la_starter_bigtable", name: "Rowfall", file: "bigtable.html", was: ["Rowfall · orders"] },
+  { id: "la_starter_ledger__", name: "Ledger", was: ["Ledger · household & studio accounts"] },
+  { id: "la_starter_cohorts_", name: "Cohorts", was: ["Cohorts · Q3 activation review"] },
+  { id: "la_starter_fleet___", name: "Fleet control", was: ["Corridor · Fleet control"] },
+  { id: "la_starter_bigtable", name: "Rowfall", was: ["Rowfall · orders"] },
 ];
 
 export interface StarterSource {
   apps: readonly StarterApp[];
   html(app: StarterApp): string | null;
-}
-
-/** Beside this module in a checkout; under local-apps/starters/ beside the bundled server, where the server build copies
- * them. */
-export function bundledStarterApps(apps: readonly StarterApp[] = STARTER_APPS): StarterSource {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const dir = [join(here, "starters"), join(here, "local-apps", "starters")].find((candidate) => existsSync(candidate));
-  return {
-    apps,
-    html: (app) => {
-      if (!dir) return null;
-      try { return readFileSync(join(dir, app.file), "utf8"); } catch { return null; }
-    },
-  };
 }
 
 export const removedStartersFile = (dataDir: string) => join(dataDir, "local-apps-removed.json");
@@ -71,6 +55,33 @@ export function rememberRemovedStarter(dataDir: string, id: string): void {
   if (removed.has(id)) return;
   mkdirSync(dataDir, { recursive: true });
   writeFileAtomic(removedStartersFile(dataDir), JSON.stringify({ version: 1, ids: [...removed, id] }), { mode: 0o600 });
+}
+
+const starterNames = (app: StarterApp) => new Set([app.name, ...(app.was ?? [])]);
+
+/** A built-in sample still named as it came, from no bot and no chat. */
+export function uneditedStarter(record: LocalAppRecord, apps: readonly StarterApp[] = STARTER_APPS): boolean {
+  if (record.sample !== true || record.botId !== "" || record.threadId !== "") return false;
+  const starter = apps.find((app) => app.id === record.id);
+  return Boolean(starter && starterNames(starter).has(record.name));
+}
+
+/**
+ * Drops each unedited built-in sample still in the store, and remembers those ids so they are not added back. A sample
+ * the person renamed stays, as does every app a bot or the person saved. Nothing at all when the saved apps file can't
+ * be read.
+ */
+export function retireUneditedStarterApps(args: { store: LocalAppsStore; dataDir: string; apps?: readonly StarterApp[] }): boolean {
+  const { store } = args;
+  if (!store.readable) return false;
+  const apps = args.apps ?? STARTER_APPS;
+  let changed = false;
+  for (const record of store.list()) {
+    if (!uneditedStarter(record, apps) || !store.remove(record.id)) continue;
+    changed = true;
+    try { rememberRemovedStarter(args.dataDir, record.id); } catch {}
+  }
+  return changed;
 }
 
 /**
