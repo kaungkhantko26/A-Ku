@@ -40,7 +40,7 @@ const whenAutomatic = (work) => () => { if (automatic()) void work(); };
 
 // Squirrel.Mac stages a download only while this is on, so macOS keeps it; there, off means nothing downloads by itself.
 function applyQuitInstall() {
-  if (autoUpdater) autoUpdater.autoInstallOnAppQuit = quitInstalls && (process.platform === "darwin" || automatic());
+  if (autoUpdater) autoUpdater.autoInstallOnAppQuit = quitInstalls && automatic();
 }
 /** Where these updaters install without asking anything: Squirrel.Mac, and the per-user NSIS installer run silently. */
 const QUIET_PLATFORMS = new Set(["darwin", "win32"]);
