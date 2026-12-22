@@ -34,9 +34,10 @@ jobs:
       - name: Package and seal the app before creating the DMG
         run: |
           pnpm exec electron-builder --mac dir --arm64 --publish never
+          printf 'provider: github\nowner: kaungkhantko26\nrepo: A-Ku\nupdaterCacheDirName: a-ku-updater\n' > 'release/mac-arm64/A Ku.app/Contents/Resources/app-update.yml'
           codesign --force --deep --sign - --entitlements build/entitlements.mac.plist 'release/mac-arm64/A Ku.app'
           codesign --verify --deep --strict --verbose=2 'release/mac-arm64/A Ku.app'
-          pnpm exec electron-builder --mac dmg --arm64 --prepackaged 'release/mac-arm64/A Ku.app' --publish never
+          pnpm exec electron-builder --mac dmg zip --arm64 --prepackaged 'release/mac-arm64/A Ku.app' --publish never
       - name: Verify packaged app icon and disk image
         run: |
           python3 - <<'PY'
@@ -55,6 +56,9 @@ jobs:
           name: A-Ku-Mac-arm64
           path: |
             release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest-mac.yml
             release/mac-checksums.sha256
           if-no-files-found: error
       - name: Publish Mac installer
@@ -65,4 +69,4 @@ jobs:
           version=$(node -p "require('./package.json').version")
           tag="v$version"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "A Ku $tag" --notes 'Unsigned A Ku desktop installers.'
-          gh release upload "$tag" release/*.dmg release/mac-checksums.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$tag" release/*.dmg release/*.zip release/latest-mac.yml release/mac-checksums.sha256 --repo "$GITHUB_REPOSITORY" --clobber
