@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { readFileSync } from "node:fs";
-import { appPermissionAllowed, appPermissionHandlers, emailDraftUrl, externalLinkUrl, externalWebUrl, obsidianNoteUrl, remoteClipboardWriteAllowed } from "./app-permissions.mjs";
+import { appPermissionAllowed, appPermissionHandlers, emailDraftUrl, externalLinkUrl, externalWebUrl, obsidianNoteUrl, remoteClipboardWriteAllowed, systemSettingsUrl } from "./app-permissions.mjs";
 import { cloudPlanSnapshot, createCloudAccountClient } from "./cloud-account.mjs";
 import { myCloudOrigin, rememberedCloudHome } from "./cloud-home.mjs";
 
@@ -138,6 +138,16 @@ test("both external-link entry points use the policy and IPC retains the local-o
   assert.match(main, /shell\.openExternal\(externalLinkUrl\(rawUrl\)\)/);
   assert.match(main, /shell\.openExternal\(externalLinkUrl\(url\)\)/);
   assert.doesNotMatch(main, /shell\.openExternal\(externalWebUrl\(/);
+  assert.match(main, /const openSafeExternal = \(url\) => \{/);
+  assert.doesNotMatch(main, /openBrowser: url => shell\.openExternal\(url\)/);
+  assert.doesNotMatch(main, /openExternal: url => (?:void )?shell\.openExternal\(url\)/);
+});
+
+test("system settings panes open only for this app's own preference URLs", () => {
+  assert.equal(systemSettingsUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"), "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone");
+  assert.equal(systemSettingsUrl("ms-settings:notifications"), "ms-settings:notifications");
+  for (const url of ["file:///etc/passwd", "javascript:alert(1)", "https://example.com", "x-apple.systempreferences:foo?bar=1;open", "ms-settings:notifications/../../", ""])
+    assert.throws(() => systemSettingsUrl(url), /settings/);
 });
 
 test("fails closed on unparsable or opaque origins", () => {

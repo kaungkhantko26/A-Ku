@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-import { createUpdateChecker, installKind, isNewerVersion, LATEST_RELEASE_URL, STABLE_CHANNEL_URL, updateChannel, updateCommand } from "./update-check.ts";
+import { createUpdateChecker, installKind, isNewerVersion, LATEST_RELEASE_URL, RELEASES_PAGE_URL, STABLE_CHANNEL_URL, updateChannel, updateCommand } from "./update-check.ts";
 
 const release = (tag: string) =>
-  ({ ok: true, status: 200, json: async () => ({ tag_name: tag, html_url: `https://github.com/milind-soni/OpenMausBot/releases/tag/${tag}` }) }) as Response;
+  ({ ok: true, status: 200, json: async () => ({ tag_name: tag, html_url: `https://github.com/kaungkhantko26/A-Ku/releases/tag/${tag}` }) }) as Response;
 
 const promoted = (version: string) =>
-  ({ ok: true, status: 200, json: async () => ({ channel: "stable", version, image: `ghcr.io/milind-soni/openmausbot@sha256:${"a".repeat(64)}`, releaseUrl: `https://github.com/milind-soni/OpenMausBot/releases/tag/v${version}` }) }) as Response;
+  ({ ok: true, status: 200, json: async () => ({ channel: "stable", version, image: `ghcr.io/milind-soni/openmausbot@sha256:${"a".repeat(64)}`, releaseUrl: `https://github.com/kaungkhantko26/A-Ku/releases/tag/v${version}` }) }) as Response;
 const missing = { ok: false, status: 404, json: async () => ({}) } as Response;
 /** GitHub's newest release is `newest`; the stable channel names `stable`, or does not exist yet. */
 const github = (newest: string, stable: string | null) => vi.fn(async (url: string | URL | Request) =>
@@ -110,7 +110,7 @@ describe("server update check", () => {
       channel: "stable",
       latest: "0.1.93",
       available: true,
-      releaseUrl: "https://github.com/milind-soni/OpenMausBot/releases/tag/v0.1.93",
+      releaseUrl: "https://github.com/kaungkhantko26/A-Ku/releases/tag/v0.1.93",
       command: "git pull && ./update.sh",
       restart: false,
     });
@@ -223,9 +223,18 @@ describe("server update check", () => {
   it("does not look anything up for a desktop or hosted server", async () => {
     const fetch = vi.fn();
     for (const install of ["desktop", "managed"] as const) {
-      expect(await createUpdateChecker({ current: "0.1.92", install, fetch })()).toEqual({ current: "0.1.92", install, available: false });
+      expect(await createUpdateChecker({ current: "0.1.92", install, fetch })()).toEqual({ current: "0.1.92", install, available: false, releaseUrl: RELEASES_PAGE_URL });
     }
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("treats a private or missing release feed as no update, and still names the releases page", async () => {
+    const fetch = vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) }) as Response);
+    expect(await createUpdateChecker({ current: "0.1.92", install: "git", channel: "newest", fetch })()).toMatchObject({
+      available: false, latest: "0.1.92", releaseUrl: RELEASES_PAGE_URL,
+    });
+    expect(LATEST_RELEASE_URL).toBe("https://api.github.com/repos/kaungkhantko26/A-Ku/releases/latest");
+    expect(RELEASES_PAGE_URL).toBe("https://github.com/kaungkhantko26/A-Ku/releases");
   });
 
   it("fails clearly when GitHub cannot be reached, and tries again next time", async () => {

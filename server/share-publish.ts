@@ -52,7 +52,7 @@ export function createCommunityPublisher(options: { access: () => PagesAccess | 
       const access = options.access();
       if (!access) {
         const reason = availability() ?? "unavailable";
-        return { ok: false, reason, message: reason === "sign_in" ? "Sign in to MausBot to publish." : "Publishing isn't available here." };
+        return { ok: false, reason, message: reason === "sign_in" ? "Sign in to A Ku to publish." : "Publishing isn't available here." };
       }
       const body = JSON.stringify(submission);
       let response: Response;

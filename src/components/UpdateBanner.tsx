@@ -4,6 +4,7 @@ import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { t } from "@/lib/i18n";
 import { NoticeToast } from "./NoticeCard";
+import { ReleasesLink } from "./ReleasesLink";
 
 const primaryAction =
   "flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent py-1.5 text-[13px] font-medium text-white transition-colors disabled:cursor-default disabled:bg-control disabled:text-ink-secondary";
@@ -154,6 +155,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
               )}
             </button>
           )}
+          <ReleasesLink className="rounded-lg px-3 py-1.5 text-[13px] text-ink-secondary hover:bg-control hover:text-ink" />
           {s.status === "error" && s.retryable !== false && (
             <button
               onClick={() => {

@@ -19,7 +19,7 @@ The Server plan (Business self-hosted) is MausBot on a server you run, connected
 
   The plan also connects your server to MausBot for updates, backups and health.
 
-A team can run everything else without a licence. The open-source core is Apache 2.0; the business features live in `enterprise/` under the OpenMausBot Enterprise License, which allows free use in development and testing. [LICENSING.md](https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md) has the details.
+A team can run everything else without a licence. The open-source core is Apache 2.0; the business features live in `enterprise/` under the OpenMausBot Enterprise License, which allows free use in development and testing. [LICENSING.md](https://github.com/kaungkhantko26/A-Ku/blob/main/LICENSING.md) has the details.
 
 ## What it costs
 
@@ -62,7 +62,7 @@ The installer checks each of these before it changes anything, and stops on the 
 To only check a server, without changing anything:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo sh -s -- --check --domain maus.example.com
+curl -fsSL https://raw.githubusercontent.com/kaungkhantko26/A-Ku/main/deploy/install.sh | sudo sh -s -- --check --domain maus.example.com
 ```
 
 ## Buy it
@@ -82,7 +82,7 @@ When you are signed in to your MausBot account, the plan is bought for that acco
    - **A new server:** type the domain that points at the server, and copy the install command. It installs MausBot under `/opt/openmausbot` with HTTPS on your domain, then connects it to MausBot. It has this shape:
 
      ```bash
-     curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com <code>
+     curl -fsSL https://raw.githubusercontent.com/kaungkhantko26/A-Ku/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com <code>
      ```
 
    - **MausBot already installed there** with the [server installer](/docs/self-hosting/deploy-vps#quick-start-one-command-on-your-own-domain): copy the connect command. It connects the server as it is; nothing is reinstalled and no data moves.
@@ -115,7 +115,7 @@ Use the path where you put the file in place of `~/license.key`. The server take
 You can also give a licence while installing; it is kept in the install's `.env` as `OMB_LICENSE_KEY`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo OMB_LICENSE_KEY="$(cat license.key)" sh -s -- --domain maus.example.com
+curl -fsSL https://raw.githubusercontent.com/kaungkhantko26/A-Ku/main/deploy/install.sh | sudo OMB_LICENSE_KEY="$(cat license.key)" sh -s -- --domain maus.example.com
 ```
 
 ## Updates

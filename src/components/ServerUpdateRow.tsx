@@ -2,7 +2,7 @@ import { useSharedClock } from "@/lib/shared-clock";
 import { useCallback, useEffect, useState } from "react";
 
 import { unlessRefused } from "@/lib/admin-scope";
-import { openExternalLink } from "@/lib/app-links";
+import { RELEASES_URL, openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { serverUpdateConfirmBody, serverUpdateView, type ServerUpdateCheck, type ServerUpdateStatus, type ServerUpdateView } from "@/lib/server-update";
 import { ApiError } from "@/state/api";
@@ -142,7 +142,7 @@ export function ServerUpdateRow({ title }: { title: string }) {
       setConfirming(true);
     }
   };
-  const release = check?.available && check.releaseUrl && view.action !== "check" ? check.releaseUrl : null;
+  const release = check?.releaseUrl || RELEASES_URL;
   return (
     <>
       <SettingRow
@@ -151,9 +151,7 @@ export function ServerUpdateRow({ title }: { title: string }) {
         message={view.note ? <span className={view.noteTone === "danger" ? "text-danger" : "text-ink-secondary"}>{view.note}</span> : undefined}
       >
         <div className="flex items-center gap-2">
-          {release && (
-            <button type="button" className="ui-button" onClick={() => openExternalLink(release)}>{t("settings.simple.updates.seeRelease")}</button>
-          )}
+          <button type="button" className="ui-button" onClick={() => void openExternalLink(release).catch(() => {})}>{t("about.releases")}</button>
           {view.action && (
             <button type="button" className="ui-button" disabled={view.busy} onClick={press}>{t(ACTION_LABEL[view.action])}</button>
           )}
