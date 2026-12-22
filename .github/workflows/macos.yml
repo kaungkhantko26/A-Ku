@@ -31,7 +31,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm package:prepare
       - run: pnpm build:speech && pnpm build:pointer && pnpm build:cua
-      - run: pnpm exec electron-builder --mac dmg --arm64 --publish never
+      - name: Package and seal the app before creating the DMG
+        run: |
+          pnpm exec electron-builder --mac dir --arm64 --publish never
+          codesign --force --deep --sign - --entitlements build/entitlements.mac.plist 'release/mac-arm64/A Ku.app'
+          codesign --verify --deep --strict --verbose=2 'release/mac-arm64/A Ku.app'
+          pnpm exec electron-builder --mac dmg --arm64 --prepackaged 'release/mac-arm64/A Ku.app' --publish never
       - name: Verify packaged app icon and disk image
         run: |
           python3 - <<'PY'
