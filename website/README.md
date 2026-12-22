@@ -7,7 +7,7 @@ Content, links and facts are taken from the A-Ku repo README, `A-KU.md`, release
 ## Files
 
 - `index.html` — the page: header, hero (echo wordmark, rotating tagline word, flyer logos), app mock with a scripted "Try the scripted preview", bento features, "Your machine" (127.0.0.1 / ~/.aku / A Ku MCP), job tabs, "Free. Personal. Yours." plan cards, 4-step get started, FAQ, community, footer.
-- `styles.css` — all styling; design tokens in `:root` / `html.dark` (light: white bg, ink text, periwinkle accent `#3f63ab`; dark: near-black bg, off-white text, blue `#a6b9d4`, matching the A Ku app icon).
+- `styles.css` — all styling; design tokens in `:root` / `html.dark` (light: white bg, ink text, red accent `#e02424` with a white/blush gradient; dark: burgundy gradient, off-white text, coral `#ff6b6b`, matching the A Ku app icon).
 - `app.js` — theme toggle (localStorage `aku-theme`), mobile nav, hero wordmark hop, rotating tagline word, scripted app preview, job tabs, scroll reveal.
 - `assets/` — app icon (official PNGs from the A-Ku repo), Inter variable font (self-hosted, OFL), and `og.png` (Open Graph image).
 
