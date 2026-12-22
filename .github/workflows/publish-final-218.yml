@@ -1,0 +1,36 @@
+name: Publish verified 0.1.218
+on:
+  push:
+    branches: [codex/publish-final-218]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: A-Ku-Mac-arm64
+          path: release
+          run-id: 51154960091
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: A-Ku-Windows-x64
+          path: release
+          run-id: 51154960234
+          github-token: ${{ github.token }}
+      - name: Verify release files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c release/mac-checksums.sha256
+          test -s release/latest.yml
+          test -s release/latest-mac.yml
+          test -s release/A-Ku-0.1.218-arm64.dmg
+          test -s release/A-Ku-0.1.218-arm64.zip
+          test -s release/A-Ku-0.1.218-setup.exe
+          gh release view v0.1.218 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create v0.1.218 --repo "$GITHUB_REPOSITORY" --target main --title 'A Ku v0.1.218' --notes 'Bot preview and manual update improvements. Mac build is ad-hoc signed, not notarized.'
+          gh release upload v0.1.218 release/* --repo "$GITHUB_REPOSITORY" --clobber
