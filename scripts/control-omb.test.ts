@@ -60,6 +60,16 @@ describe("the fixture's Netlify stand-in", () => {
   });
 });
 
+describe("the fixture's Ollama stand-in", () => {
+  it("lets only a loopback Ollama address cross, so a fixture never talks to this machine's Ollama by accident", () => {
+    expect(childEnv({ OLLAMA_HOST: "127.0.0.1:11435" }).OLLAMA_HOST).toBe("127.0.0.1:11435");
+    expect(childEnv({ OLLAMA_HOST: "http://127.0.0.1:11435" }).OLLAMA_HOST).toBe("http://127.0.0.1:11435");
+    for (const host of ["localhost:11434", "http://localhost:11434", "0.0.0.0:11434", "192.168.1.20:11434", "https://ollama.example:11434", ""]) {
+      expect(childEnv({ OLLAMA_HOST: host }), host).not.toHaveProperty("OLLAMA_HOST");
+    }
+  });
+});
+
 describe("the fixture's Live call environment", () => {
   it("passes a loopback fake GPT-Live and its key through", () => {
     expect(childEnv({ OMB_OPENAI_LIVE_URL: " http://127.0.0.1:4100 ", OMB_OPENAI_LIVE_KEY: "sk-fake" }))

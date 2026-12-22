@@ -34,7 +34,7 @@ import type { ModelVariantOption, RuntimeEvent } from "../../shared/runtime-even
 import type { MausColor, MausMotion } from "@/lib/mascot";
 import type { BotAvatarCrop } from "../../shared/bot-avatar";
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
-import { askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit"; import { saveOrChatAlone, type ChatAlone } from "@/lib/chat-alone"; import { taskPatchFields, type TaskUpdatePatch } from "./task-patch";
+import { askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { botRoom, isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit"; import { saveOrChatAlone, type ChatAlone } from "@/lib/chat-alone"; import { taskPatchFields, type TaskUpdatePatch } from "./task-patch";
 import { followBotModel, sameModelSelection } from "../../shared/thread-model";
 import type { BotBodyId } from "../../shared/bot-body";
 import { StoreRefContext } from "./store-ref-context";
@@ -503,6 +503,8 @@ export interface AppState {
   pluginsOpen: boolean;
   pluginsSurface: "apps" | "mcp";
   botCreationPending: boolean;
+  newBotOpen: boolean;
+  newBotSection?: string;
   computerOpen: boolean;
   inspectorOpen: boolean;
   forkPanel: ForkPanelState | null;
@@ -679,6 +681,7 @@ export type Action =
   | { type: "regenerateTaskTitle"; botId: string; threadId: string; onSettled?: (ok: boolean) => void }
   | { type: "deleteTask"; botId: string; threadId: string }
   | { type: "newBot"; section?: string; preserveSelection?: boolean; onCreated?: (bot: Bot) => void; onError?: (message: string) => void }
+  | { type: "closeNewBot" }
   | { type: "botCreationPending"; on: boolean }
   | { type: "updateTask"; botId: string; threadId: string; patch: TaskUpdatePatch }
   | { type: "refreshTaskPermissions"; botId: string; threadId: string; acknowledgeLocalAuto?: boolean }
@@ -1697,7 +1700,15 @@ function reduceApp(state: AppState, action: Action): AppState {
       return reconcileModelVariantSessions(reconcileSnapshotQueues(switched, [action.bot]));
     }
     case "newBot":
-      return action.preserveSelection ? state : { ...state, settingsOpen: false, appSettingsOpen: false, pluginsOpen: false, shortcutsOpen: false };
+      if (botRoom(state) === 0) return state;
+      if (typeof window !== "undefined" && window.ogb?.remoteClient?.active) {
+        return action.preserveSelection ? state : { ...state, settingsOpen: false, appSettingsOpen: false, pluginsOpen: false, shortcutsOpen: false };
+      }
+      return action.preserveSelection
+        ? { ...state, newBotOpen: true, newBotSection: action.section }
+        : { ...state, newBotOpen: true, newBotSection: action.section, settingsOpen: false, appSettingsOpen: false, pluginsOpen: false, shortcutsOpen: false };
+    case "closeNewBot":
+      return { ...state, newBotOpen: false, newBotSection: undefined };
     case "duplicateBot":
     case "createProject":
     case "updateProject":
@@ -1797,6 +1808,7 @@ export const initialState: AppState = {
   pluginsOpen: false,
   pluginsSurface: "apps",
   botCreationPending: false,
+  newBotOpen: false,
   computerOpen: false,
   inspectorOpen: false,
   forkPanel: null,
@@ -2433,17 +2445,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           break;
         }
         case "newBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          // A double click lands before React paints the pending state.
-          if (creatingBot || stateRef.current.botCreationPending) break;
-          creatingBot = true;
-          rawDispatch({ type: "botCreationPending", on: true });
-          void import("@/lib/new-bot")
-            .then(({ makeNewBot }) => makeNewBot(action, stateRef.current.bots, wrapped, showThreadsRef.current))
-            .catch(showError)
-            .finally(() => {
-              creatingBot = false;
-              rawDispatch({ type: "botCreationPending", on: false });
-            });
+          if (window.ogb?.remoteClient?.active) {
+            if (creatingBot || stateRef.current.botCreationPending) break;
+            creatingBot = true;
+            rawDispatch({ type: "botCreationPending", on: true });
+            void import("@/lib/new-bot")
+              .then(({ makeNewBot }) => makeNewBot(action, stateRef.current.bots, wrapped, showThreadsRef.current))
+              .catch(showError)
+              .finally(() => {
+                creatingBot = false;
+                rawDispatch({ type: "botCreationPending", on: false });
+              });
+          }
           break;
         }
         case "duplicateBot": { if (stoppedAtBotLimit(stateRef.current)) break;

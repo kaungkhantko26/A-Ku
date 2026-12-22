@@ -8,6 +8,18 @@ import { JSON_BODY_LIMIT_BYTES, readBoundedJson } from "./openai-chat-fetch.ts";
 export const OLLAMA_PORT = "11434";
 /** Where `ollama serve` listens unless OLLAMA_HOST says otherwise. */
 export const OLLAMA_LOCAL_URLS: readonly string[] = ["http://127.0.0.1:11434", "http://localhost:11434"];
+
+/** Local addresses to probe: OLLAMA_HOST when it is set, otherwise the defaults. */
+export function ollamaLocalUrls(env: Record<string, string | undefined> = process.env): string[] {
+  const host = env.OLLAMA_HOST?.trim();
+  if (!host) return [...OLLAMA_LOCAL_URLS];
+  try {
+    const parsed = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(host) ? host : `http://${host}`);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return [...OLLAMA_LOCAL_URLS];
+    if (parsed.hostname === "0.0.0.0" || parsed.hostname === "::" || parsed.hostname === "[::]") parsed.hostname = "127.0.0.1";
+    return [parsed.origin];
+  } catch { return [...OLLAMA_LOCAL_URLS]; }
+}
 /** Ollama ignores the key; the OpenAI-compatible request still carries one. */
 export const OLLAMA_PLACEHOLDER_KEY = "ollama";
 export const OLLAMA_PULL_COMMAND = "ollama pull llama3.2";
@@ -168,7 +180,7 @@ const RANK: Record<OllamaState, number> = { ready: 0, "no-models": 1, unreachabl
 
 /** Ollama on this computer, or at an address someone set: the first that runs, else the most telling answer. */
 export async function findOllama(urls: readonly string[] = [], options: ProbeOptions = {}): Promise<OllamaStatus> {
-  const origins = [...new Set([...urls, ...(options.localUrls ?? OLLAMA_LOCAL_URLS)].map(ollamaOrigin))];
+  const origins = [...new Set([...urls, ...(options.localUrls ?? ollamaLocalUrls())].map(ollamaOrigin))];
   const found = await Promise.all(origins.map((origin) => probeOllama(origin, options)));
   return found.reduce((best, status) => RANK[status.state] < RANK[best.state] ? status : best);
 }

@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import type { ModelCatalog, ProviderInstance } from "../contracts.ts";
 import { isContextName, pickedName, servedModel, serveWithWindow } from "./ollama-context.ts";
+import { ollamaLocalUrls } from "./ollama.ts";
 import { JSON_BODY_LIMIT_BYTES, readBoundedJson } from "./openai-chat-fetch.ts";
 
 export interface LocalHost {
@@ -110,8 +111,10 @@ export function withLocalContext(instance: ProviderInstance): ProviderInstance {
   return instance;
 }
 
-export function localHost(id: string): LocalHost | undefined {
-  return HOST_BY_ID.get(id);
+export function localHost(id: string, env: Record<string, string | undefined> = process.env): LocalHost | undefined {
+  const host = HOST_BY_ID.get(id);
+  if (!host || !isOllamaHost(id)) return host;
+  return { ...host, baseUrl: `${ollamaLocalUrls(env)[0]!.replace(/\/+$/, "")}/v1` };
 }
 
 export function injectedApiModel(id: string | null | undefined): string | null {
@@ -387,13 +390,18 @@ export function lmStudioV1Catalog(
   return { ids, loaded, windows };
 }
 
+function hostsFor(env: Record<string, string | undefined>): LocalHost[] {
+  const ollama = `${ollamaLocalUrls(env)[0]!.replace(/\/+$/, "")}/v1`;
+  return LOCAL_HOSTS.map((host) => host.id === "ollama" || host.id === "local_ollama" ? { ...host, baseUrl: ollama } : host);
+}
+
 export async function probeLocalInjects(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
   platform: NodeJS.Platform = process.platform,
 ): Promise<InjectedModel[]> {
   const seenHosts = new Set<string>();
-  const hosts = LOCAL_HOSTS.filter((host) => {
+  const hosts = hostsFor(env).filter((host) => {
     // Rapid-MLX runs only on a Mac, so nothing else asks port 8000 (a common port for other local servers).
     if (host.id === "rapid_mlx" && platform !== "darwin") return false;
     const key = host.baseUrl.replace(/\/$/, "");

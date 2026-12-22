@@ -35,6 +35,7 @@ import { instanceConfigs, persistableInstanceConfigs, saveConfig, withInstanceCl
 import { addEndpoint, addEndpointSchema, changeEndpointAddress, endpointBaseUrl, endpointModelsReadable, isAddedEndpoint, localServerAlreadyAdded, withEndpointUrls } from "../openai-compat-endpoints.ts";
 import { CustomHeaderValidationError, mergeCustomHeadersPatch } from "../drivers/openai-compat-headers.ts";
 import { findOllama, probeOllama } from "../drivers/ollama.ts";
+import { adoptLocalOllama } from "../ollama-adopt.ts";
 import type { InstanceConfigMap, ModelSelection, ProviderInstance } from "../contracts.ts";
 import { removeAntigravityProfile } from "../drivers/antigravity-acp.ts";
 import { antigravityInstallRunning, antigravityInstallStep } from "../drivers/antigravity-runtime.ts";
@@ -179,6 +180,10 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       return json(res, 200, { instances: hidden.map(([instanceId, entry]) => ({ instanceId, driverKind: entry.driver, displayName: entry.displayName ?? BUILT_IN_DRIVERS.find((driver) => driver.driverKind === entry.driver)?.metadata.displayName ?? instanceId })) });
     }
     if (method === "GET" && path === "/api/instances") {
+      if (!hostedModels && process.env.VITEST === undefined && ownerOrAdmin(auth) && !providerConfigBusy.get()) {
+        try { await adoptLocalOllama({ cfg, persist: persistProviderInstance }); }
+        catch { /* A probe that fails leaves the engine list as it was. */ }
+      }
       // A member reads what picking a model and steering a turn need; a rescan and a fresh read stay the admin's.
       if (auth.kind === "session" && !auth.scopes.includes("admin")) return json(res, 200, { instances: memberInstances(await withOwnStatus(await describeInstances(), { auth }, deps.ownSignIns)), claudeSignIn: claudeSignIn() });
       // Rescan PATH: Windows never pushes PATH changes into a live process, so a CLI installed since launch stays invisible.
@@ -272,6 +277,10 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         try {
           const added = addEndpoint(instances, parsed.data);
           if ("error" in added) return json(res, 400, { error: added.error });
+          if (parsed.data.catalog === "ollama" && cfg.ollamaSkipAutoAdd) {
+            cfg.ollamaSkipAutoAdd = false;
+            saveConfig({ ollamaSkipAutoAdd: false });
+          }
           await persistProviderInstance(added.instanceId, instances);
           if (isGlmOrigin(parsed.data.url)) await registry.refreshModels(added.instanceId).catch(() => false);
           return json(res, 201, { instanceId: added.instanceId, instances: await describeInstances() });
@@ -757,8 +766,14 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
             }
           }
         }
+        const removedOllama = isAddedEndpoint(instanceId, instances[instanceId])
+          && (instances[instanceId].config as { catalog?: unknown } | undefined)?.catalog === "ollama";
         delete instances[instanceId];
         await persistProviderInstance(instanceId, instances);
+        if (removedOllama) {
+          cfg.ollamaSkipAutoAdd = true;
+          saveConfig({ ollamaSkipAutoAdd: true });
+        }
         // An added Antigravity account's Google sign-in lives in OpenMausBot's data folder too: removing the account deletes it.
         if (addedAntigravity) await removeAntigravityProfile(instanceId);
         return json(res, 200, { instances: await describeInstances() });

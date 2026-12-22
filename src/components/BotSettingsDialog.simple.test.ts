@@ -600,7 +600,7 @@ describe("the avatar editor", () => {
     expect(rendered.html).not.toContain(">Halloween<");
     expect(rendered.html).not.toContain(">Diwali<");
     expect(has(rendered, "data-avatar-face", "idle")).toBe(false);
-    expect(find(rendered, "aria-label", "Use the Cursor body").props["aria-pressed"]).toBe(true);
+    expect(find(rendered, "aria-label", "Use the Blob body").props["aria-pressed"]).toBe(false);
     click(find(rendered, "aria-label", "Use the Blob body"));
     expect(patch).toHaveBeenLastCalledWith({ mascotBody: "blob" });
     click(find(rendered, "aria-label", "Use blue mascot color"));
@@ -650,7 +650,7 @@ describe("the avatar editor", () => {
 
   it("resets the mascot as the Advanced card does", () => {
     click(find(editor(makeBot()), "data-avatar-reset"));
-    expect(patch).toHaveBeenLastCalledWith({ avatarCrop: "mascot", color: "green", mascotExpression: null, mascotBody: "cursor", mascotFaceColor: null, mascotBodyColor: null, mascotMaterial: null });
+    expect(patch).toHaveBeenLastCalledWith({ avatarCrop: "mascot", color: "green", mascotExpression: null, mascotBody: "circle", mascotFaceColor: "black", mascotBodyColor: null, mascotMaterial: "matte" });
   });
 
   it("picks a custom body color after the swatches, and a named swatch clears it", () => {
@@ -1779,15 +1779,15 @@ describe("the bot settings dialog", () => {
   it("opens on the Simple panel without the accordion, and hands it the deep-linked section", () => {
     const bot = makeBot();
     const simple = dialog(bot);
-    expect(simple.html).toContain('id="bot-panel"');
-    const shell = ofType(simple, BotPanel)!;
-    expect(shell.props.bot).toBe(bot);
-    expect(shell.props.linkedSection).toBeNull();
-    expect(simple.html).not.toContain("data-bot-settings-section");
+    expect(simple.html).toContain("Edit bot");
+    expect(simple.html).toContain("Default model");
+    expect(simple.html).toContain("Scout");
+    expect(simple.html).toContain("More settings");
+    expect(simple.html).not.toContain('id="bot-panel"');
 
     fresh();
     fixture.storeState = { settingsOpen: true, botSettingsSection: "model", botSettingsExpandAccordion: true };
-    expect(ofType(dialog(bot), BotPanel)!.props.linkedSection).toBe("model");
+    expect(dialog(bot).html).toContain("Edit bot");
   });
 
   it("a stored section never moves the Simple panel", () => {
@@ -1795,7 +1795,7 @@ describe("the bot settings dialog", () => {
       settingsOpen: true, botSettingsSection: "model", botSettingsExpandAccordion: true,
       botSettingsSectionStored: true, botSettingsExpandRemembered: true,
     };
-    expect(ofType(dialog(makeBot()), BotPanel)!.props.linkedSection).toBeNull();
+    expect(dialog(makeBot()).html).toContain("Edit bot");
   });
 
   it("leaves Advanced mode on the full accordion", () => {

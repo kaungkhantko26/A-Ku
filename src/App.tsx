@@ -35,7 +35,7 @@ import { anySidePanel, botPanelFloats, panelsMovingSidebar, sidebarFoldsForPanel
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import {
   ActivityPanel, AnnouncementsPage, BotSettingsDialog, CloudAddDialog, ComputerPanel, FilesView, InboxPanel, InspectorPanel, KeyboardShortcutsModal, LocalVmWorkspace,
-  PluginsPanel, preloadScreens, PublishedAppsPage, RemoteAgentSettingsPanel, SkillBurgersPage, SkillsFinderPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage,
+  NewBotDialog, PluginsPanel, preloadScreens, PublishedAppsPage, RemoteAgentSettingsPanel, SkillBurgersPage, SkillsFinderPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage,
 } from "@/components/lazy-screens";
 import {
   CloudEngineSignIn, CloudIntent, CloudWelcome, ForkPanel, GroupView, MemberApps, NoEngines, RoomFeedView, TeamWelcome, WebPanelPage,
@@ -116,7 +116,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     config, bots, groups, notifications, forkPanel, hydrated, connected, cloudAdd,
     activeView, selectedId, newChat, pluginsOpen, settingsOpen, notificationsOpen,
     computerOpen, inspectorOpen, activityOpen, routinesFocus, instances,
-    shortcutsOpen, webPanelId, appSettingsOpen, notice, skillsFocusBotId,
+    shortcutsOpen, webPanelId, appSettingsOpen, notice, skillsFocusBotId, newBotOpen, newBotSection,
   } = useStoreSelector((s) => ({
     config: s.config,
     bots: s.bots,
@@ -141,6 +141,8 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     shortcutsOpen: s.shortcutsOpen,
     webPanelId: s.webPanelId,
     appSettingsOpen: s.appSettingsOpen,
+    newBotOpen: s.newBotOpen,
+    newBotSection: s.newBotSection,
     notice: s.notice,
   }), sameFields);
   useRecordViewHistory({ activeView, selectedId, bots, groups, webPanelId, newChat, forkPanel, config }, dispatch);
@@ -603,6 +605,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {notificationTray && !framed && <NotificationRail />}
       </div>
       </div>
+      {newBotOpen && <NewBotDialog section={newBotSection} onClose={() => dispatch({ type: "closeNewBot" })} />}
       {appSettingsOpen && <SettingsModal />}
       {cloudAddOpened.current && <CloudAddDialog />}
       <CloudHowTo />

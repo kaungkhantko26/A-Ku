@@ -203,6 +203,9 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   if (parentEnv.OMB_BOT_BOX === "required") childEnv.OMB_BOT_BOX = "required";
   // Claude Code's tool search (server/drivers/claude-tool-search.ts): a test turns it off to see a bridged Claude turn.
   if (parentEnv.ENABLE_TOOL_SEARCH) childEnv.ENABLE_TOOL_SEARCH = parentEnv.ENABLE_TOOL_SEARCH;
+  // A loopback Ollama stand-in only: a fixture may point discovery at its own fake.
+  const ollamaHost = parentEnv.OLLAMA_HOST?.trim() ?? "";
+  if (/^(?:https?:\/\/)?127\.0\.0\.1:\d{1,5}$/.test(ollamaHost)) childEnv.OLLAMA_HOST = ollamaHost;
   // A loopback fake only: the key never reaches a real provider.
   const liveUrl = parentEnv.OMB_OPENAI_LIVE_URL?.trim() ?? "";
   if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(liveUrl)) {
@@ -372,6 +375,8 @@ export async function launchVerificationServer(
     ...(imageGen ? { imageGen } : {}),
     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
     features: { smartSetupChoices: false },
+    // Keep this machine's Ollama out of the fixture unless the test names a loopback stand-in.
+    ollamaSkipAutoAdd: !/^(?:https?:\/\/)?127\.0\.0\.1:\d{1,5}$/.test(parentEnv.OLLAMA_HOST?.trim() ?? ""),
     instances: {
       ...(extraProviders.includes("kimi") ? { kimi: {
         driver: "kimiAgent", displayName: "Verification Kimi",

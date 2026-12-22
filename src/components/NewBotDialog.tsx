@@ -53,9 +53,10 @@ interface NewBotDialogProps {
   defaultsMode?: boolean; onClose: () => void; onCreated?: (bot: Bot) => void | Promise<void>;
   /** A ready-made bot from the Templates gallery, filled in over the person's New bot defaults. */
   readyBotId?: string;
+  section?: string;
 }
 
-function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: NewBotDialogProps) {
+function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId, section }: NewBotDialogProps) {
   const isTop = useIsTopLayer();
   const parent = useStore();
   const [, render] = useState(0);
@@ -98,11 +99,12 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
         if (!defaultsMode && !ready) next.patch({ mascotMaterial: "matte", mascotFaceColor: "black", color: "purple" });
         if (ready) next.role = ready.id;
         if (ready?.checker && start.profile.modelSelection) setCheckerModel({ other: result.checkerModelSelection ?? null, start: start.profile.modelSelection });
+        if (section?.trim()) next.patch({ section: section.trim() });
         setDraft(next);
         setReady(true);
       }).catch(cause => { if (!cancelled) setError(String(cause)); });
     return () => { cancelled = true; };
-  }, [defaultsMode, readyBotId]);
+  }, [defaultsMode, readyBotId, section]);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => () => draft.dispose(), [draft]);
   // Disabling the focused Create button drops focus to the page in Chromium.
@@ -170,7 +172,7 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
   const title = defaultsMode ? t("newBot.defaults") : compact ? t("botIdentity.createTitle") : t("sidebar.newBot");
   return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-3 sm:p-5" hidden={!defaultsMode && parent.state.appSettingsOpen}>
     <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} aria-busy={saving} tabIndex={-1}
-      className={cn("flex w-full flex-col overflow-hidden rounded-[22px] border border-hairline/50 bg-panel shadow-2xl outline-none", compact ? "max-h-[94dvh] max-w-[440px]" : "h-[min(760px,94dvh)] max-w-[900px]")}>
+      className={cn("flex w-full flex-col overflow-hidden rounded-[22px] border border-hairline/50 bg-panel shadow-2xl outline-none", compact ? "h-[min(720px,94dvh)] max-w-[440px]" : "h-[min(760px,94dvh)] max-w-[900px]")}>
       <div className={cn("relative flex shrink-0 items-center px-5 py-4", compact ? "justify-center" : "justify-between border-b border-hairline/40")}>
         <h2 className="text-[17px] font-semibold text-ink">{title}</h2>
         <button type="button" onClick={() => closeRef.current()} aria-label={t("common.close")}
@@ -213,7 +215,7 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
           {!ready && !error && <div role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={16} className="animate-spin" />{t("newBot.loading")}</div>}
           {ready && <fieldset disabled={saving} className="min-w-0">
             <BotEditorStore value={scopedStore}><BotEditorContext.Provider value={{ request: draft.request, draft: true, uploadAvatar: draft.uploadAvatar }}>
-              <>{compact ? <CompactBotIdentity bot={bot} patch={value => draft.patch(value)} /> : <DraftSection active={active} draft={draft} defaultsMode={defaultsMode}
+              <>{compact ? <CompactBotIdentity bot={bot} existingNames={parent.state.bots.map(existing => existing.name)} patch={value => draft.patch(value)} /> : <DraftSection active={active} draft={draft} defaultsMode={defaultsMode}
                 owner={team && !defaultsMode ? { value: reportsToFor(chosenOwner, bot.section, parent.state.bots, team), choose: setChosenOwner } : undefined} />}</>
             </BotEditorContext.Provider></BotEditorStore>
           </fieldset>}
