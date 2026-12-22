@@ -356,7 +356,7 @@ export function clampBytes(text: string, limit: number): string {
 /** Not `<hostname>.local`: on macOS mDNSResponder owns and defends that name. */
 export function defaultHostName(machine = hostname()): string {
   const digest = createHash("sha256").update(machine).digest("hex").slice(0, 8);
-  return `openmausbot-${digest}.local`;
+  return `aku-${digest}.local`;
 }
 
 /** macOS point-to-point tunnels: utun (every VPN, Tailscale, tun2socks),
