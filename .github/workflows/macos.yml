@@ -1,0 +1,63 @@
+name: Mac installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  mac:
+    name: Mac Apple silicon
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      OPENMAUSBOT_CUA_ARCHES: arm64
+      OPENMAUSBOT_CUA_ARCHES_PARTIAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package:prepare
+      - run: pnpm build:speech && pnpm build:pointer && pnpm build:cua
+      - run: pnpm exec electron-builder --mac dmg --arm64 --publish never
+      - name: Verify packaged app icon and disk image
+        run: |
+          python3 - <<'PY'
+          import pathlib, plistlib
+          app = pathlib.Path('release/mac-arm64/A Ku.app/Contents')
+          info = plistlib.loads((app / 'Info.plist').read_bytes())
+          icon = pathlib.Path(info['CFBundleIconFile'])
+          if not icon.suffix:
+              icon = icon.with_suffix('.icns')
+          assert (app / 'Resources' / icon).read_bytes() == pathlib.Path('build/icon.icns').read_bytes(), 'Packaged icon does not match the octopus icon'
+          PY
+          hdiutil verify release/*.dmg
+          shasum -a 256 release/*.dmg > release/mac-checksums.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A-Ku-Mac-arm64
+          path: |
+            release/*.dmg
+            release/mac-checksums.sha256
+          if-no-files-found: error
+      - name: Publish Mac installer
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "A Ku $tag" --notes 'Unsigned A Ku desktop installers.'
+          gh release upload "$tag" release/*.dmg release/mac-checksums.sha256 --repo "$GITHUB_REPOSITORY" --clobber
