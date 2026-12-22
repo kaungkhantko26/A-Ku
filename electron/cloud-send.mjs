@@ -213,7 +213,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
   async function localJson(route, options) {
     if (!allowed(route)) throw new CloudSendError("invalid", "Unsupported local request.");
     const response = await local(chosenOnly(route), options);
-    if (!response.ok) throw new CloudSendError("local", "OpenMausBot on this computer did not answer. Try again in a moment.");
+    if (!response.ok) throw new CloudSendError("local", "A Ku on this computer did not answer. Try again in a moment.");
     return response.json();
   }
   async function localBytes(route) {
@@ -336,7 +336,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
   async function sendTo(origin, job, { keys, force, reason }) {
     const result = { ...emptyResult(), ...(job.carries ? movedResult() : {}) };
     const mine = parseSendSummary(await localJson(job.carries ? scoped("/api/cloud-send?move=1") : "/api/cloud-send"));
-    if (!mine) throw new CloudSendError("local", "OpenMausBot on this computer did not answer. Try again in a moment.");
+    if (!mine) throw new CloudSendError("local", "A Ku on this computer did not answer. Try again in a moment.");
     // Which bot is Chief on My Cloud is My Cloud's own: a copy neither compares nor sends it (sendBotFields).
     if (job.copy) for (const item of mine.items) delete item.parts.chief;
     const withChats = !keys && CHAT_REASONS.has(reason);
