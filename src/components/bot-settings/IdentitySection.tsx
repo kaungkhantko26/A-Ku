@@ -41,8 +41,6 @@ export function IdentitySection({
 
   return (
     <div className="flex flex-col gap-4">
-      {shows("avatar") && <BotProfileAvatarCard bot={bot} activeState={activeState} mascotMotion={mascotMotion} onPatch={patch} />}
-      {shows("provenance") && <PackageProvenance bot={bot} />}
 
       {shows("name") && <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -66,6 +64,9 @@ export function IdentitySection({
           onChange={(e) => patch({ name: e.target.value })}
         />
       </div>}
+      {shows("avatar") && <BotProfileAvatarCard bot={bot} activeState={activeState} mascotMotion={mascotMotion} onPatch={patch} />}
+      {shows("provenance") && <PackageProvenance bot={bot} />}
+
       {shows("title") && <Field label={t("botSettings.identity.title")}>
         <ProposalStatus bot={bot} kind="chief" />
         <input

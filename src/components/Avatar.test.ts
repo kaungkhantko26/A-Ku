@@ -185,3 +185,14 @@ describe("resolveBotAvatarOutcome", () => {
     ).toBe("gradientMascot");
   });
 });
+
+describe("matte avatar customization", () => {
+  it("updates the face when the preview expression or face color changes", () => {
+    const preview = (state: "idle" | "happy", face: "black" | "white") => renderToStaticMarkup(createElement(BotAvatar, {
+      bot: { color: "purple", mascotBody: "circle", mascotMaterial: "matte", mascotFaceColor: face },
+      state, animated: false,
+    }));
+    expect(preview("happy", "black")).not.toBe(preview("idle", "black"));
+    expect(preview("happy", "white")).not.toBe(preview("happy", "black"));
+  });
+});

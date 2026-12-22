@@ -1,4 +1,3 @@
-import { FlatBotAvatar } from "./FlatBotAvatar";
 import {
   forwardRef,
   memo,
@@ -261,10 +260,6 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => setImageFailed(false), [profile.avatarUrl]);
-
-  if (bot.mascotMaterial === "matte" && (!bot.avatarUrl || bot.avatarCrop === "mascot")) {
-    return <FlatBotAvatar body={bot.mascotBody} color={bot.mascotBodyColor || MAUS_COLORS[bot.color]} size={size} label={label ?? bot.name} />;
-  }
 
   if (bot.defaultBot && !bot.avatarUrl) {
     return <img src="/app-icon.svg" alt={label ?? bot.name ?? "A Ku"} width={size} height={size} className="shrink-0 rounded-[22%]" />;
