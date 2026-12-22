@@ -4,26 +4,35 @@ import test from "node:test";
 
 import {
   applyMacKeychainPolicy,
+  codesignIdentityFromOutput,
+  isDistributionSigned,
   macAppBundlePath,
   MOCK_KEYCHAIN_SWITCH,
-  readMacTeamIdentifier,
+  readMacCodesignIdentity,
   shouldUseMockKeychain,
-  teamIdentifierFromCodesign,
 } from "./mac-keychain.mjs";
 
-test("only macOS without a stable Team ID signature uses the mock keychain", () => {
+const DEVELOPMENT = "Authority=Apple Development: Example (ABCDE12345)\nAuthority=Apple Worldwide Developer Relations Certification Authority\nTeamIdentifier=ABCDE12345\n";
+const DEVELOPER_ID = "Authority=Developer ID Application: Example (ABCDE12345)\nAuthority=Developer ID Certification Authority\nTeamIdentifier=ABCDE12345\n";
+const APPLE_DISTRIBUTION = "Authority=Apple Distribution: Example (ABCDE12345)\nTeamIdentifier=ABCDE12345\n";
+
+test("only macOS without a distribution signature uses the mock keychain", () => {
   assert.equal(shouldUseMockKeychain({ platform: "linux", packaged: false }), false);
   assert.equal(shouldUseMockKeychain({ platform: "win32", packaged: true }), false);
   assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: false }), true);
-  assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: true, teamIdentifier: null }), true);
-  assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: true, teamIdentifier: "ABCDE12345" }), false);
+  assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: true, distributionSigned: false }), true);
+  assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: true, distributionSigned: true }), false);
   assert.equal(shouldUseMockKeychain({ platform: "darwin", packaged: false, alreadyRequested: true }), false);
 });
 
-test("codesign output yields a Team ID only when macOS recorded one", () => {
-  assert.equal(teamIdentifierFromCodesign("Signature=adhoc\nTeamIdentifier=not set\n"), null);
-  assert.equal(teamIdentifierFromCodesign("code object is not signed at all\n"), null);
-  assert.equal(teamIdentifierFromCodesign("Authority=Developer ID Application: Example\nTeamIdentifier=ABCDE12345\n"), "ABCDE12345");
+test("Apple Development signatures keep a Team ID but are not distribution signatures", () => {
+  assert.deepEqual(codesignIdentityFromOutput("Signature=adhoc\nTeamIdentifier=not set\n"), { teamIdentifier: null, authorities: [] });
+  assert.deepEqual(codesignIdentityFromOutput("code object is not signed at all\n"), { teamIdentifier: null, authorities: [] });
+  assert.equal(isDistributionSigned(codesignIdentityFromOutput(DEVELOPMENT)), false);
+  assert.equal(codesignIdentityFromOutput(DEVELOPMENT).teamIdentifier, "ABCDE12345");
+  assert.equal(isDistributionSigned(codesignIdentityFromOutput(DEVELOPER_ID)), true);
+  assert.equal(isDistributionSigned(codesignIdentityFromOutput(APPLE_DISTRIBUTION)), true);
+  assert.equal(isDistributionSigned({ teamIdentifier: null, authorities: ["Developer ID Application: Example"] }), false);
 });
 
 test("the bundle path is the .app that owns the running executable", () => {
@@ -31,18 +40,18 @@ test("the bundle path is the .app that owns the running executable", () => {
   assert.equal(macAppBundlePath("/usr/bin/electron"), null);
 });
 
-test("a failed codesign read is treated as no Team ID", () => {
-  assert.equal(readMacTeamIdentifier({
+test("a failed codesign read is treated as unsigned", () => {
+  assert.deepEqual(readMacCodesignIdentity({
     execPath: "/Applications/A Ku.app/Contents/MacOS/A Ku",
     spawn: () => { throw new Error("codesign missing"); },
-  }), null);
-  assert.equal(readMacTeamIdentifier({
+  }), { teamIdentifier: null, authorities: [] });
+  assert.deepEqual(readMacCodesignIdentity({
     execPath: "/Applications/A Ku.app/Contents/MacOS/A Ku",
     spawn: () => ({ stderr: "TeamIdentifier=not set\n", stdout: "" }),
-  }), null);
+  }), { teamIdentifier: null, authorities: [] });
 });
 
-test("the policy appends the mock switch only when the real keychain cannot keep Always Allow", () => {
+test("the policy appends the mock switch unless the app is distribution-signed", () => {
   const applied = [];
   const commandLine = {
     hasSwitch: (name) => applied.includes(name),
@@ -50,13 +59,13 @@ test("the policy appends the mock switch only when the real keychain cannot keep
   };
   assert.equal(applyMacKeychainPolicy({
     commandLine, platform: "darwin", packaged: true, execPath: "/Applications/A Ku.app/Contents/MacOS/A Ku",
-    readTeamIdentifier: () => "ABCDE12345",
+    readCodesignIdentity: () => codesignIdentityFromOutput(DEVELOPER_ID),
   }), false);
   assert.deepEqual(applied, []);
 
   assert.equal(applyMacKeychainPolicy({
     commandLine, platform: "darwin", packaged: true, execPath: "/Applications/A Ku.app/Contents/MacOS/A Ku",
-    readTeamIdentifier: () => null,
+    readCodesignIdentity: () => codesignIdentityFromOutput(DEVELOPMENT),
   }), true);
   assert.deepEqual(applied, [MOCK_KEYCHAIN_SWITCH]);
 
@@ -64,7 +73,7 @@ test("the policy appends the mock switch only when the real keychain cannot keep
   assert.equal(applyMacKeychainPolicy({
     commandLine: { hasSwitch: (name) => unpackaged.includes(name), appendSwitch: (name) => unpackaged.push(name) },
     platform: "darwin", packaged: false,
-    readTeamIdentifier: () => { throw new Error("unpackaged must not need codesign"); },
+    readCodesignIdentity: () => { throw new Error("unpackaged must not need codesign"); },
   }), true);
   assert.deepEqual(unpackaged, [MOCK_KEYCHAIN_SWITCH]);
 });

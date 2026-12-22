@@ -24,7 +24,7 @@ OPENMAUSBOT_CUA_ARCHES=arm64 OPENMAUSBOT_CUA_ARCHES_PARTIAL=1 CSC_IDENTITY_AUTO_
 
 Installers appear in `release/`. Local builds are unsigned and not notarized. Desktop widgets need an Apple team signature and App Group. Runtime components are pinned and verified by the packaging scripts. Workspace data defaults to `~/.aku`.
 
-Unsigned and ad-hoc macOS builds cannot keep a stable Keychain ACL, so they use Chromium's mock keychain instead of the login item named "A Ku Safe Storage". Saved keys and cookies stay encrypted at rest, but that key is no longer protected by the login keychain. A Developer ID signed build keeps the real keychain.
+Unsigned, ad-hoc, and Apple Development signed macOS builds cannot keep a stable Keychain ACL, so they use Chromium's mock keychain instead of the login item named "A Ku Safe Storage". Saved keys and cookies stay encrypted at rest, but that key is no longer protected by the login keychain. A Developer ID Application or Apple Distribution signed build keeps the real keychain.
 
 ## Attribution
 
