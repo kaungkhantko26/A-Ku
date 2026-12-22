@@ -16,14 +16,7 @@ import { openBlankTerminal } from "./terminal-launch.mjs";
 import { disableWaylandColorManager, linuxDisablesGpu, SOFTWARE_RENDERING_ARG } from "./linux-gpu.mjs";
 import { contextMenuTemplate, createMediaDownloads } from "./context-menu.mjs";
 import { attachUpdaterWindow, startUpdater, registerUpdaterIpc, sendUpdaterState, reopenedOutOfSight, quietSignals, unattendedUpdates } from "./updater.mjs"; import { installAlwaysOnHome } from "./always-on-home.mjs";
-import {
-  appendDesktopCrashRecord,
-  buildDiagnosticsReport,
-  diagnosticsFileName,
-  formatDesktopCrashRecord,
-  installDesktopCrashListeners,
-  readSafeLogTail,
-} from "./diagnostics.mjs";
+import { appendDesktopCrashRecord, buildDiagnosticsReport, diagnosticsFileName, formatDesktopCrashRecord, installDesktopCrashListeners, readSafeLogTail } from "./diagnostics.mjs";
 import { migrateWorkspaceConfigFile, workspaceCredentialEnv } from "./workspace-credentials.mjs";
 import { evictStartupCacheOnce } from "./startup-cache-eviction.mjs"; import { analyticsSilenced, desktopLaunchAnalytics } from "./launch-analytics.mjs"; import { installDesktopActive } from "./desktop-active.mjs";
 import { activateExistingWindow, releaseSingleInstanceLock } from "./single-instance.mjs";

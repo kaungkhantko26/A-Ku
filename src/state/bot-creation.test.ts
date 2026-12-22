@@ -1,12 +1,40 @@
-import { describe, expect, it } from "vitest";
-import { initialState, reducer, type Bot } from "./store";
+import { createElement, type Dispatch } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { initialState, reducer, StoreProvider, useStore, type Action, type Bot } from "./store";
+import { closeNewBotPanel, newBotPanelOpen, newBotPanelSection, openNewBotPanel } from "./new-bot-panel";
 
+const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
+
+function mount(request: typeof fetch) {
+  vi.useFakeTimers();
+  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("window", {});
+  let dispatch!: Dispatch<Action>;
+  function Capture() { dispatch = useStore().dispatch; return null; }
+  renderToStaticMarkup(createElement(StoreProvider, null, createElement(Capture)));
+  return dispatch;
+}
+afterEach(() => { closeNewBotPanel(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("New bot", () => {
-  it("opens the create panel instead of making a bot at once", () => {
-    expect(reducer(initialState, { type: "newBot" })).toMatchObject({ newBotOpen: true, settingsOpen: false });
-    expect(reducer({ ...initialState, newBotOpen: true }, { type: "closeNewBot" })).toMatchObject({ newBotOpen: false });
-    expect(reducer(initialState, { type: "newBot", section: "Sales", preserveSelection: true })).toMatchObject({ newBotOpen: true, newBotSection: "Sales" });
+  const defaults = { defaults: { profile: {}, memory: {}, skills: [], routines: [] }, modelSelection: { instanceId: "claude", model: "sonnet" }, suggestedName: "Scout" };
+  const server = () => vi.fn<typeof fetch>(async (input) => String(input) === "/api/bot-defaults" ? response(defaults) : response({}));
+  const creates = (request: ReturnType<typeof server>) => request.mock.calls.filter(([path, init]) => path === "/api/bots" && init?.method === "POST").length;
+
+  it("opens the create panel instead of making a bot at once", async () => {
+    const request = server();
+    const dispatch = mount(request);
+    dispatch({ type: "newBot" });
+    dispatch({ type: "newBot" });
+    await flush();
+    expect(newBotPanelOpen()).toBe(true);
+    expect(creates(request)).toBe(0);
+    closeNewBotPanel();
+    expect(newBotPanelOpen()).toBe(false);
+    openNewBotPanel("Sales");
+    expect(newBotPanelSection()).toBe("Sales");
   });
 });
 
@@ -23,8 +51,8 @@ describe("setup navigation", () => {
 
   it("puts the new bot's chat in front of any open settings, except from a department's own dialog", () => {
     const start = { ...initialState, settingsOpen: true, appSettingsOpen: true, pluginsOpen: true, shortcutsOpen: true, computerOpen: true };
-    expect(reducer(start, { type: "newBot" })).toMatchObject({ newBotOpen: true, settingsOpen: false, appSettingsOpen: false, pluginsOpen: false, shortcutsOpen: false, computerOpen: true });
-    expect(reducer(start, { type: "newBot", section: "Sales", preserveSelection: true })).toMatchObject({ newBotOpen: true, newBotSection: "Sales", settingsOpen: true });
+    expect(reducer(start, { type: "newBot" })).toMatchObject({ settingsOpen: false, appSettingsOpen: false, pluginsOpen: false, shortcutsOpen: false, computerOpen: true });
+    expect(reducer(start, { type: "newBot", section: "Sales", preserveSelection: true })).toBe(start);
   });
 
   it("opens the requested Plugins surface and remembers it on reopen", () => {

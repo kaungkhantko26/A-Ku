@@ -281,9 +281,7 @@ const appConfigSchema = z.object({
   automaticRecovery: automaticRecoverySchema.optional(),
   cacheKeepWarm: cacheKeepWarmSchema.optional(),
   newBotDefaults: newBotDefaultsSchema.optional(),
-  newBots: newBotsConfigSchema.optional(),
-  /** After someone removes the auto-added local Ollama, leave it off until they add it again. */
-  ollamaSkipAutoAdd: z.boolean().optional(),
+  newBots: newBotsConfigSchema.optional(), ollamaSkipAutoAdd: z.boolean().optional(),
   /** CLI launch preferences; never enables remote access implicitly. */
   cliStartup: z.object({
     access: z.enum(["local", "tunnel", "tailscale", "public-url"]),
@@ -402,8 +400,7 @@ export interface AppConfig extends HelperConfig, Pick<z.output<typeof appConfigS
   cacheKeepWarm?: { enabled: boolean; windowMinutes?: number };
   /** UI creation template. Saving it never mutates a bot or grants access. */
   newBotDefaults?: NewBotDefaults;
-  newBots?: { effort?: EffortLevel };
-  ollamaSkipAutoAdd?: boolean;
+  newBots?: { effort?: EffortLevel }; ollamaSkipAutoAdd?: boolean;
   cliStartup?: {
     access: "local" | "tunnel" | "tailscale" | "public-url";
     publicUrl?: string;

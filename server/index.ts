@@ -177,8 +177,7 @@ import {
   onConfigSaved,
   CLAUDE_API_INSTANCE,
   openCodeProviderKeys,
-} from "./config.ts";
-import { adoptLocalOllama } from "./ollama-adopt.ts";
+} from "./config.ts"; import { adoptLocalOllama } from "./ollama-adopt.ts";
 import { serveStatic } from "./static-files.ts";
 import { startUpkeep } from "./host/start-upkeep.ts";
 import { ComputerControl } from "./computer-control.ts"; import { createSharedVmControl } from "./host/shared-vm-control.ts";
@@ -12386,8 +12385,7 @@ ROUTES.push(
     selectableInstances,
     selectionContext,
     hostedModels: Boolean(hostedModels),
-    cloudTeam: Boolean(CLOUD_TEAM),
-    ...(hostedModels || process.env.VITEST !== undefined ? {} : { adoptLocalOllama: async () => { await adoptLocalOllama({ cfg, persist: persistProviderInstance }); } }),
+    cloudTeam: Boolean(CLOUD_TEAM), ...(hostedModels || process.env.VITEST !== undefined ? {} : { adoptLocalOllama: async () => { await adoptLocalOllama({ cfg, persist: persistProviderInstance }); } }),
   }),
   createTeamMapRoutes({
     store,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
+import { closeNewBotPanel, useNewBotPanel } from "@/state/new-bot-panel";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { nextShortcutBot, shortcutBots, shownBotIds } from "@/lib/sidebar-shortcut-order";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -116,7 +117,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     config, bots, groups, notifications, forkPanel, hydrated, connected, cloudAdd,
     activeView, selectedId, newChat, pluginsOpen, settingsOpen, notificationsOpen,
     computerOpen, inspectorOpen, activityOpen, routinesFocus, instances,
-    shortcutsOpen, webPanelId, appSettingsOpen, notice, skillsFocusBotId, newBotOpen, newBotSection,
+    shortcutsOpen, webPanelId, appSettingsOpen, notice, skillsFocusBotId,
   } = useStoreSelector((s) => ({
     config: s.config,
     bots: s.bots,
@@ -141,10 +142,9 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     shortcutsOpen: s.shortcutsOpen,
     webPanelId: s.webPanelId,
     appSettingsOpen: s.appSettingsOpen,
-    newBotOpen: s.newBotOpen,
-    newBotSection: s.newBotSection,
     notice: s.notice,
   }), sameFields);
+  const { open: newBotOpen, section: newBotSection } = useNewBotPanel();
   useRecordViewHistory({ activeView, selectedId, bots, groups, webPanelId, newChat, forkPanel, config }, dispatch);
   useTeamChats(config);
   const needsYou = needsYouVersion(bots, groups, notifications);
@@ -605,7 +605,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {notificationTray && !framed && <NotificationRail />}
       </div>
       </div>
-      {newBotOpen && <NewBotDialog section={newBotSection} onClose={() => dispatch({ type: "closeNewBot" })} />}
+      {newBotOpen && <NewBotDialog section={newBotSection} onClose={closeNewBotPanel} />}
       {appSettingsOpen && <SettingsModal />}
       {cloudAddOpened.current && <CloudAddDialog />}
       <CloudHowTo />
