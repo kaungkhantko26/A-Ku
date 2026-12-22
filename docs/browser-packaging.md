@@ -34,7 +34,7 @@ about 191 MB. Explicit browser paths still win. If the separate app cannot be
 prepared within half the startup budget or a profile needs a newer version, the local browser tries installed
 Chrome. It still refuses to open a profile with an older browser.
 To switch back, set `OMB_CHROME_PATH` to an unmanaged Chrome executable
-at least as new as the profile and restart OpenMausBot. Keep the profile intact.
+at least as new as the profile and restart A Ku. Keep the profile intact.
 
 The underlying search order (`server/browser/chrome/resolve.ts`) also
 applies to Intel Macs and the agent-browser launcher:
@@ -107,9 +107,9 @@ person's own conversations and routines use it. My Chrome works only on a
 personal Cloud home when connecting over the device link. Details: [the browser
 engine plan, step 5](plans/browser-engine.md) and [MausBot Cloud](cloud-pro.md#your-chrome).
 
-A shared profile's Browser can also be **My Chrome (MausBot)**: the person's
-own Chrome through [MausBot for Chrome](browser-extension.md), the side-panel
-extension. It needs no remote debugging. The extension runs OpenMausBot's own
+A shared profile's Browser can also be **My Chrome (A Ku)**: the person's
+own Chrome through [A Ku for Chrome](browser-extension.md), the side-panel
+extension. It needs no remote debugging. The extension runs A Ku's own
 driver over `chrome.debugger` in the tabs the bot opens or the person hands it,
 and checks every step against fixed rules (no payments, consent pages,
 password, code or card fields, scripts, or downloads). It works on This
@@ -120,7 +120,7 @@ which `server/host/browser.ts` routes `"browser": "mausbot"` profiles to.
 
 On a self-hosted server, add a `cdpUrl` to each My Chrome profile that needs
 its own running browser. Set it in the server’s `config.json` and restart
-OpenMausBot. Assign each bot the corresponding profile in its Browser panel.
+A Ku. Assign each bot the corresponding profile in its Browser panel.
 
 ```json
 {
@@ -138,9 +138,9 @@ want separate tabs and sign-ins. Keep DevTools endpoints on a network you contro
 
 ## What a bot's browser can reach
 
-Every Chrome OpenMausBot launches for a bot sends all of its connections
+Every Chrome A Ku launches for a bot sends all of its connections
 through an egress gate: a SOCKS5 server on `127.0.0.1`, one per browser
-session, run by the OpenMausBot server (`server/browser/egress/`). The gate
+session, run by the A Ku server (`server/browser/egress/`). The gate
 resolves names itself and checks every address a name resolves to before it
 connects, so redirects and DNS rebinding reach nothing it would refuse. It
 carries bytes only, so TLS, HTTP/2 and WebSockets are unchanged. Chrome sends
@@ -162,21 +162,21 @@ which starts without `LANG`, the computer's system language.
 | Destination | Desktop | Self-hosted server | MausBot Cloud |
 |---|---|---|---|
 | Public internet | yes | yes | yes |
-| OpenMausBot's own ports (loopback and this machine's addresses) | no | no | no |
+| A Ku's own ports (loopback and this machine's addresses) | no | no | no |
 | Other ports on this computer | yes, by `localhost` or an address, not by a public name | only servers a bot's own processes opened (Linux), or allowed below; with "Open sites on this server" on, yes, by `localhost`, an address or a name that points at this server's own addresses, not a public name that points at loopback | only servers a bot's own processes opened |
 | Local network: 10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7 | yes, unless `browserEngine.egress.localNetwork` is `false` | only what `browserEngine.egress.allow` lists, or all of it with "Open sites on this server" on | no |
 | Link-local and cloud metadata (169.254/16, fe80::/10, `fd00:ec2::254`, 100.100.100.200) | no | no | no |
 | 0/8 | no | no | no |
-| 198.18.0.0/15 (benchmarking range also used by Fake-IP DNS) | treated as local network, or as this computer if it holds the address. OpenMausBot's own ports stay closed | no | no |
+| 198.18.0.0/15 (benchmarking range also used by Fake-IP DNS) | treated as local network, or as this computer if it holds the address. A Ku's own ports stay closed | no | no |
 | Multicast | no | no | no |
 
 Self-hosted and Cloud browsers refuse addresses in `198.18.0.0/15` before the gate
 consults the SOCKS5 upstream setting. If Fake-IP DNS is returning these addresses
-for a public site, configure the resolver used by the OpenMausBot process to
+for a public site, configure the resolver used by the A Ku process to
 return the site's public IP addresses. For Docker installs, check DNS from
 inside the container.
 
-OpenMausBot's own ports are the server's and its webhook receiver's, the
+A Ku's own ports are the server's and its webhook receiver's, the
 desktop client relay, the companion and its control page and gateway, the Vite
 dev server, the Local VM viewer, every port the server process has listened
 on, the ports the desktop app reports, each gate, and agent-browser's stream
@@ -197,30 +197,30 @@ A self-hosted server opens more with `config.json`:
 Each entry is an address or CIDR range with an optional `:port` (IPv6 in
 brackets for a port: `[fd12::1]:443`). `localhost` resolves to both loopback
 addresses, so `127.0.0.1:9000` also allows `[::1]:9000` and the other way
-round, on that port only. OpenMausBot's own ports, metadata and
+round, on that port only. A Ku's own ports, metadata and
 link-local addresses stay closed whatever it lists, and MausBot Cloud and shared
 company workspaces ignore it.
 
 Settings > Computer > "Open sites on this server" (`browserEngine.egress.localNetwork: true`, off by default and
 shown only to the server's owner or an admin; not on a shared company workspace, whose network is the operator's) opens this server's own sites and its local network without listing
-them. OpenMausBot's own ports, metadata and link-local addresses stay closed, also through a private address such as
+them. A Ku's own ports, metadata and link-local addresses stay closed, also through a private address such as
 a Docker host's gateway, and a public name that resolves to loopback is still refused. It applies to new connections;
 a page already open keeps the ones it has until it closes them. Refused connections show up in the bot's next browser result:
 the first three by name and the rest as a count (up to 20 per result, each destination and reason once):
-`The page tried to reach "127.0.0.1:8799" (blocked: OpenMausBot's own service)`.
+`The page tried to reach "127.0.0.1:8799" (blocked: A Ku's own service)`.
 
 `agent_browser_read` reads the page open in the browser. Given an address,
 agent-browser 0.37 would fetch it with its own HTTP client, around the browser
-and the gate, so OpenMausBot does not offer that parameter and refuses a call
+and the gate, so A Ku does not offer that parameter and refuses a call
 that passes one; the bot opens the address first.
 
 My Chrome is the person's own browser and does not go through the gate; the
 server never treats a browser as its owner (see
 [self-hosting](self-hosting.md#a-browser-signs-in)), and the companion's
-control page needs its per-launch token. My Chrome (MausBot) does not go
+control page needs its per-launch token. My Chrome (A Ku) does not go
 through the gate either. For every place but This computer, the extension
 blocks loopback, private and link-local addresses itself, with the limits
-[MausBot for Chrome](browser-extension.md#limits) states: a public name that
+[A Ku for Chrome](browser-extension.md#limits) states: a public name that
 resolves to a private address still sends its request, and a WebSocket to
 such a name isn't blocked.
 
@@ -228,7 +228,7 @@ such a name isn't blocked.
 
 Each built-in browser is an agent-browser daemon and the Chrome it starts.
 agent-browser starts the daemon in a session of its own and Chrome in a
-process group of its own, so neither stops with OpenMausBot, and a daemon
+process group of its own, so neither stops with A Ku, and a daemon
 nothing closes keeps its Chrome for the engine's one-hour idle timeout. The
 same rules hold on the desktop, a server and Cloud:
 
@@ -268,11 +268,11 @@ same rules hold on the desktop, a server and Cloud:
 - **Leftovers are swept.** A crash or a kill closes nothing, so the server
   sweeps when it starts, every minute, and at shutdown. It closes only this
   data dir's browsers: each bot's own, each built-in profile's, and its
-  temporary browsers, whose names carry a tag of the data dir. On a MausBot
+  temporary browsers, whose names carry a tag of the data dir. On a A Ku
   Cloud home, whose HOME is the server's alone, it also closes the browser
   of any bot that no longer exists (a `bot-` session), within a minute.
   Deleting a bot or profile closes its browser and erases its saved
-  sign-ins with the agent-browser OpenMausBot installed, or on a Cloud home
+  sign-ins with the agent-browser A Ku installed, or on a Cloud home
   the image's own; an agent-browser found only on PATH elsewhere just has
   the running browser closed, since a wrapper there could fail the erase
   for good. A Chrome whose
@@ -294,7 +294,7 @@ host that passes no `--init` (a container platform), and a Chrome started
 where `/dev/shm` is under 512 MB, or missing, gets
 `--disable-dev-shm-usage`, which keeps its shared memory in `/tmp`. Both
 Docker compose files and the Podman one still set `init: true` and
-`shm_size: 512m`, as OpenMausBot's desktop containers do
+`shm_size: 512m`, as A Ku's desktop containers do
 (`--shm-size 512m`); an init on top of the image's own is harmless. A
 server whose entrypoint was replaced, so that it is process 1 itself, says
 so in one line at start and starts itself again under the image's tini,
@@ -324,7 +324,7 @@ There is no recording control in OMB's browser panel.
 ## Linux sandbox
 
 Use the `.deb` on Ubuntu 24.04. Its package hooks install a narrowly scoped
-AppArmor policy for the root-owned browser executable under `/opt/OpenMausBot`.
+AppArmor policy for the root-owned browser executable under `/opt/A Ku`.
 They do not disable the browser sandbox or change the global user-namespace
 restriction. See [Linux desktop](linux-desktop.md).
 
@@ -350,7 +350,7 @@ node scripts/smoke-browser-bundle.mjs --resources /absolute/app/resources
 
 On macOS, use `/absolute/OpenMausBot.app/Contents/Resources`. On Linux, run as
 an unprivileged user against the installed `.deb` at
-`/opt/OpenMausBot/resources`. This check creates its own empty home and local
+`/opt/A Ku/resources`. This check creates its own empty home and local
 web page, checks automatic discovery, navigation, typing/clicking, the
 loopback command relay the server reads, pictures and types through
 (`server/browser-relay.ts`), screenshot delivery and two-bot cookie/storage
@@ -368,7 +368,7 @@ browser updater in the desktop bundle.
 
 ### Temporary Windows engine backport
 
-Windows uses an explicitly identified OpenMausBot build of agent-browser
+Windows uses an explicitly identified A Ku build of agent-browser
 0.36.0, with the handle-inheritance fix from
 [upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781).
 The official 0.39.0 release does not contain this fix, so Windows stays on the

@@ -1,6 +1,6 @@
-# Embed OpenMausBot in a product
+# Embed A Ku in a product
 
-Use the TypeScript SDK to add an assistant or approval flow inside an app your customers already use. Your team builds the buttons and connects the business data. OpenMausBot (OMB) keeps the conversation, tracks each step and records approvals. A worker you run calls the tools you allow. For a single question and reply, start with the [Bot API](bot-api.md).
+Use the TypeScript SDK to add an assistant or approval flow inside an app your customers already use. Your team builds the buttons and connects the business data. A Ku (OMB) keeps the conversation, tracks each step and records approvals. A worker you run calls the tools you allow. For a single question and reply, start with the [Bot API](bot-api.md).
 
 **Self-hosting?** Start with [evaluation, licensing and launch](platform-onboarding.md). To build a **Create bot** form, connect apps, delegate to a second bot or run browser and VM tasks, see the [operator guide](platform-operators.md).
 

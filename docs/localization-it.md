@@ -1,6 +1,6 @@
 # Italian (it) style guide and glossary
 
-This guide sets the voice, mechanics and terminology for OpenMausBot in
+This guide sets the voice, mechanics and terminology for A Ku in
 Italian. It extends [`localization.md`](localization.md), which covers the
 catalog workflow and checks. When this guide and the English source disagree
 about meaning, English wins. When they disagree about wording, this guide wins.
@@ -135,7 +135,7 @@ logs, developer or CLI errors, emails sent by the control plane, the docs site
   “le skill di {name}”, not “del {name}” or “al {name}”. A bot can have any
   name, and an articulated preposition breaks on feminine names or vowels.
 - **Products with a fixed gender take their natural article** (or none when
-  idiomatic in Italian): “Claude”, “Codex”, “OpenMausBot”, “il Cloud”. Avoid
+  idiomatic in Italian): “Claude”, “Codex”, “A Ku”, “il Cloud”. Avoid
   articulated prepositions before `{engine}`, `{app}` or `{provider}` when
   possible, since values may begin with a vowel, `s+consonant`, or `z`
   (prefer “l'account di {provider}”, “il limite di {engine}” over “del
@@ -210,8 +210,8 @@ These stay unchanged in every Italian string:
 
 | Name | Why |
 |---|---|
-| OpenMausBot, MausBot | Product names. Never write `OMB` or another app's name (`vocabulary.test.ts`). |
-| MausBot Cloud | Product name. `vocabulary.test.ts` requires it verbatim in every translation whose English contains it. Never write `OpenMausBot Cloud` or `MausBot Pro`. |
+| A Ku, A Ku | Product names. Never write `OMB` or another app's name (`vocabulary.test.ts`). |
+| MausBot Cloud | Product name. `vocabulary.test.ts` requires it verbatim in every translation whose English contains it. Never write `A Ku Cloud` or `A Ku Pro`. |
 | Cloud (short for MausBot Cloud) | Product name, masculine: “il Cloud”, “nel Cloud”. Generic cloud infrastructure is lowercase `cloud`: “desktop cloud”. |
 | Boat | Name of a third-party provider. Write it only where English says Boat; `vocabulary.test.ts` fails otherwise. |
 | Jev, Maus | Product feature or character names. |
@@ -296,7 +296,7 @@ the whole catalog consistently.
 | private desktop | desktop privato | |
 | provider | provider | Masculine, invariable (`il provider`, `i provider`). Never `fornitore`. |
 | Quit (app menu) | Esci da {app} | `native.role.quitApp` (and `native.role.quit` → “Esci”). |
-| Quit (tray) | Chiudi OpenMausBot | `native.tray.quit` (distinct from the app menu label). |
+| Quit (tray) | Chiudi A Ku | `native.tray.quit` (distinct from the app menu label). |
 | remove | rimuovi | Takes an item out without destroying the underlying object. |
 | retry, try again | Riprova | |
 | room (group chat) | chat di gruppo | Product rooms only. Feminine: “la chat di gruppo”, “le chat di gruppo”; never `stanza` or bare `room`. When English “room” means space or server capacity (for example `server.room.wait`, “make room”), translate as `spazio` (or `memoria` for RAM). |

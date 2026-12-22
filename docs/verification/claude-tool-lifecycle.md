@@ -1,19 +1,19 @@
 # Claude coordination and turn-scoped tools
 
-“OpenMausBot: the turn ended” is an approval-broker denial, not evidence of
+“A Ku: the turn ended” is an approval-broker denial, not evidence of
 an internet outage. Browser capabilities also expire when their owning turn
 ends; “unauthorized” after that boundary must not be repaired by giving a
 worker permanent browser credentials.
 
 The Claude driver keeps native background tasks disabled. Native subagents
 can still work within the active turn; asynchronous work across bots is a
-`coordinate_bots` assignment on OpenMausBot's job runtime
+`coordinate_bots` assignment on A Ku's job runtime
 (docs/runtime-contract.md), which owns each recipient's turn, approvals,
 and the report that resumes the requester. Long-running native Bash commands can no longer
 auto-background past the owning turn. This does not change approval modes or
 disable sandbox protections.
 
-Native subagents stay visible without becoming OpenMausBot threads. The driver
+Native subagents stay visible without becoming A Ku threads. The driver
 emits `subagent.started`, `subagent.updated` and `subagent.completed` for each
 top-level Agent/Task call and links them by its tool-use id. Child narration,
 tool calls, results, model and usage stay out of the parent's reply and tool

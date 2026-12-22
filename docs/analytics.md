@@ -1,14 +1,14 @@
 # Privacy and usage data
 
-MausBot's privacy switches are in **Settings → Privacy**: **Off the grid** at the top, and the two detailed switches
+A Ku's privacy switches are in **Settings → Privacy**: **Off the grid** at the top, and the two detailed switches
 under it. This page says exactly what each one sends and what turning it off stops, lists every event and property the
-app's pages can send, and names every host MausBot itself contacts. Nothing else is sent.
+app's pages can send, and names every host A Ku itself contacts. Nothing else is sent.
 
 ## Off the grid
 
-Off by default. Turned on, MausBot sends nothing about you or how you use it: no usage data (no PostHog event from a
+Off by default. Turned on, A Ku sends nothing about you or how you use it: no usage data (no PostHog event from a
 page, the desktop app or a server), no daily check-in, and no @devs feedback or questions about reports sent earlier.
-The engines MausBot starts get their telemetry opt-outs, as with usage data off (Claude Code's are never set; see
+The engines A Ku starts get their telemetry opt-outs, as with usage data off (Claude Code's are never set; see
 Engines' own telemetry). Website icons still load (see Website icons below).
 
 - **The detailed switches stay as you left them.** While Off the grid is on, Settings shows them off and greyed, with a
@@ -38,7 +38,7 @@ Engines' own telemetry). Website icons still load (see Website icons below).
 - **@devs feedback.** With the switch off, a message that tags @devs sends nothing; the chat says so in one line, with a
   link to the switch. Reports that were still waiting to go are dropped unsent, and the server stops asking MausBot Cloud
   about reports it sent earlier until the switch is on again.
-- **Some engines' own telemetry.** With the switch off, the engine processes MausBot starts get the opt-outs their CLIs
+- **Some engines' own telemetry.** With the switch off, the engine processes A Ku starts get the opt-outs their CLIs
   document: `GEMINI_TELEMETRY_ENABLED=false` (Gemini CLI), `QWEN_TELEMETRY_ENABLED=false` and
   `QWEN_USAGE_STATISTICS_ENABLED=false` (Qwen Code), `KIMI_DISABLE_TELEMETRY=1` (Kimi CLI). Gemini CLI's usage statistics
   can be turned off only in its own settings file. A process already running keeps what it started with until it
@@ -68,7 +68,7 @@ app, the app's own environment does the same for the app, its launch stages and 
 
 ### Daily check-in
 
-One anonymous `app_active` event a day, so MausBot can count active installs. It carries a random install id made only
+One anonymous `app_active` event a day, so A Ku can count active installs. It carries a random install id made only
 for the check-in, the app version, the operating system and the kind of app (`platform`), and nothing else. PostHog
 keeps no person for it and is asked not to look up a location from the address it came from (`$geoip_disable`).
 
@@ -86,23 +86,23 @@ keeps no person for it and is asked not to look up a location from the address i
 
 ## Website icons
 
-Website icons always load; no privacy switch turns them off, Off the grid included. The marks of the apps MausBot knows
+Website icons always load; no privacy switch turns them off, Off the grid included. The marks of the apps A Ku knows
 best (Gmail, Google Calendar, Sheets, Docs, Drive, GitHub, Notion, Linear, Jira, Figma, Stripe and some thirty more) and
 the AI providers' marks ship inside the app and never need the network. Any other app's logo is fetched from
 `logos.composio.dev`, and if it has none, its site's icon from Google's favicon service (`www.google.com/s2/favicons`).
 Each request names only the app or its site's domain, and is sent with no referrer. If neither loads, the app shows the
 app's initial on a tile in its colour.
 
-## What MausBot itself contacts
+## What A Ku itself contacts
 
 Besides the AI providers, apps and servers you connect yourself (their own APIs, only while you use them):
 
 | Host | Why | Follows |
 | --- | --- | --- |
 | `us.i.posthog.com` | Page events, the daily snapshot and the desktop app's launch stages; the daily check-in | Usage data; Daily check-in |
-| `cloud.openmausbot.com` | @devs reports and their status; MausBot Cloud sign-in, plans and checkout when you use Cloud; on a personal MausBot Cloud, signing in to Google with MausBot's own Google app, and asking whether that app is available (only while you use the Google card or a Google service) | Usage data (for @devs); the Google sign-in only when you use it |
+| `cloud.openmausbot.com` | @devs reports and their status; MausBot Cloud sign-in, plans and checkout when you use Cloud; on a personal MausBot Cloud, signing in to Google with A Ku's own Google app, and asking whether that app is available (only while you use the Google card or a Google service) | Usage data (for @devs); the Google sign-in only when you use it |
 | `logos.composio.dev`, `www.google.com` (`/s2/favicons`) | Icons of apps the app does not ship a mark for | Always; each request names only the app or its site's domain (see Website icons) |
-| `github.com`, `api.github.com`, `objects.githubusercontent.com` | The desktop app's updates (`latest.yml` and the installer); the server's check for a newer release | Settings → This app → Updates. Neither sends an id: the desktop app no longer sends electron-updater's `x-user-staging-id`, as MausBot uses no staged rollouts |
+| `github.com`, `api.github.com`, `objects.githubusercontent.com` | The desktop app's updates (`latest.yml` and the installer); the server's check for a newer release | Settings → This app → Updates. Neither sends an id: the desktop app no longer sends electron-updater's `x-user-staging-id`, as A Ku uses no staged rollouts |
 | `raw.githubusercontent.com` | The model list's updates, the announcements file, team and skill libraries you open; the thread-rows switch (`announcements/thread-rows.json`), asked within a minute of the server starting and then hourly, while thread rows are on | Always; nothing about you is sent. `OMB_DISABLE_ANNOUNCEMENTS=1` stops the announcements file and the thread-rows switch, and `OMB_THREAD_ROWS=off` stops every ask for the switch |
 | `models.dev` | Model names and prices for some engines | Always; nothing about you is sent |
 | `accounts.openmausbot.com`, `relay1.openmausbot.com` | Phone pairing and the relay, a server's public address, Cloud's clock check | Only when you use them |
@@ -115,7 +115,7 @@ Besides the AI providers, apps and servers you connect yourself (their own APIs,
 
 The desktop app's computer-use helper (cua-driver) runs with `CUA_DRIVER_RS_TELEMETRY_ENABLED=false` and
 `CUA_DRIVER_RS_UPDATE_CHECK=false` on every system, so it sends no telemetry and checks for no updates of its own. The
-person's own GitHub CLI, when MausBot runs it for them, runs with `GH_TELEMETRY=false` and `GH_NO_UPDATE_NOTIFIER=1`.
+person's own GitHub CLI, when A Ku runs it for them, runs with `GH_TELEMETRY=false` and `GH_NO_UPDATE_NOTIFIER=1`.
 
 ## What every page event carries
 
@@ -135,11 +135,11 @@ person's own GitHub CLI, when MausBot runs it for them, runs with `GH_TELEMETRY=
 
 ## Engines' own telemetry
 
-This switch covers MausBot's own analytics. An engine you connect may send telemetry of its own. The Grok Build engine
+This switch covers A Ku's own analytics. An engine you connect may send telemetry of its own. The Grok Build engine
 runs Cursor's `@cursor/sdk`, which sends basic usage events to Cursor with your Grok Build key: a run started and finished, how long it took to answer, the engine's start, errors, and a pull request
 opened from a run, with the SDK version and your operating system. It also checks Cursor's feature flags (Statsig).
 
-Claude Code's own telemetry and error reporting are governed by Claude Code's settings, not by MausBot's switch: Claude
+Claude Code's own telemetry and error reporting are governed by Claude Code's settings, not by A Ku's switch: Claude
 Code's variable for them also turns off its feature flags, which some of its features need, MCP ones among them.
 Codex has no variable for its analytics; its own configuration turns them off.
 
@@ -240,12 +240,12 @@ use their own Boat key, and how many bots run on cloud computers, without sendin
 | `app_first_open` | The first time this app page starts with analytics on | `platform`: `desktop`, `browser` |
 | `app_opened` | Each time this app page starts with analytics on | `platform`: `desktop`, `browser` |
 | `onboarding_step` | The first run's one screen is shown, where no AI works yet | `step`: `meet`; `replay`: false |
-| `connect_ai` | Connecting an AI takes a step in a first-run flow: the first screen, its Connect an AI dialog, the one MausBot's chat opens, the one on the clean workspace's line, or a new Cloud's welcome. Never from Settings | `step`: `opened` (the flow asked for an AI, or found one already working), `dialog_opened` (the Connect an AI dialog opened), `chosen` (you picked an AI: its button, its setup or its row), `sign_in_started` (a sign-in to it began), `test_started`, `test_ok`, `test_failed` (the tiny test message through it), `later` (Set up later on the first screen, Skip on a Cloud's welcome); `place`: `meet`, `chat`, `home_line`, `cloud_welcome`; `engine`: engine, when one is named; `ai_ready`: true/false, with `opened`; `reason`: why the test failed, a test failure word, with `test_failed`, and with `opened` when the AI found had failed its last test; `seconds`: how long the test took, with `test_ok` and `test_failed` |
+| `connect_ai` | Connecting an AI takes a step in a first-run flow: the first screen, its Connect an AI dialog, the one A Ku's chat opens, the one on the clean workspace's line, or a new Cloud's welcome. Never from Settings | `step`: `opened` (the flow asked for an AI, or found one already working), `dialog_opened` (the Connect an AI dialog opened), `chosen` (you picked an AI: its button, its setup or its row), `sign_in_started` (a sign-in to it began), `test_started`, `test_ok`, `test_failed` (the tiny test message through it), `later` (Set up later on the first screen, Skip on a Cloud's welcome); `place`: `meet`, `chat`, `home_line`, `cloud_welcome`; `engine`: engine, when one is named; `ai_ready`: true/false, with `opened`; `reason`: why the test failed, a test failure word, with `test_failed`, and with `opened` when the AI found had failed its last test; `seconds`: how long the test took, with `test_ok` and `test_failed` |
 | `app_load` | This app page has its server, its data and its settings, or still waits for one of them half a minute after it started, or shows its error screen. Once per page start | `stage`: `ready`, `slow`, `error`; `seconds`: since the page started, with `ready`; `onboarded`: true/false, the first-run tour was finished, with `ready`; `waiting`: `server`, `data`, `settings`, with `slow` |
 | `sign_in_gate` | The desktop app's own page opens on its sign-in page instead of the app | `reason`: `signed_out`, `session_ended`, `team_left`, `service_trust` |
 | `onboarding_completed` | The first run ends in the chat | `reason`: `completed`, or `skipped` (Set up later, or Escape); `at`: `chat` (no screen was shown) or `meet` (it ended on the screen); `replay`: false |
 | `setup_import_applied` | You bring in the skills and MCP servers found from other AI tools on this computer, in Settings → Import & export | `skills`, `tools`: how many were added. Never their names or where they came from |
-| `onboarding_cloud` | You tap Run bots 24/7 (Run your bots 24/7 with MausBot Cloud in Advanced mode) under MausBot's first messages, which opens Add a Cloud | `action`: `open` |
+| `onboarding_cloud` | You tap Run bots 24/7 (Run your bots 24/7 with MausBot Cloud in Advanced mode) under A Ku's first messages, which opens Add a Cloud | `action`: `open` |
 | `message_sent` | You send a message | To a bot: `driver`: engine; `queued`: true/false. To a room: `room`: true; `mode`: `chat`, `goal`; `queued`: true/false |
 | `call_started` | You start a call with a bot | `driver`: engine; `mode`: `turns`, `live` |
 | `group_call_started` | You start a call with a room | `memberCount`: count |

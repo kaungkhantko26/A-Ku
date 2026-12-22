@@ -80,7 +80,7 @@ shows it again to everyone.
       "kind": "sponsor",
       "label": "Sponsor",
       "title": "Acme Inference: $5 of free credit",
-      "body": "Acme Inference sponsors MausBot. New accounts get $5 of credit for any model they serve.",
+      "body": "Acme Inference sponsors A Ku. New accounts get $5 of credit for any model they serve.",
       "primary": { "label": "Get a key", "action": { "open_url": "https://example.com/acme?utm_source=openmausbot&utm_medium=sponsorship" } },
       "secondary": { "label": "Add a key", "action": { "open": "api_keys" } },
       "starts": "2026-12-01T00:00:00Z",
@@ -165,7 +165,7 @@ that use it.
   that launch and follows it there.
 - **At most one remote card a launch**, and **at most one `sponsor` card in any 7 days** per person (counted from the day
   one was shown).
-- **Never** in the launch whose welcome just finished, over MausBot's first-launch card, during a live call, or while a
+- **Never** in the launch whose welcome just finished, over A Ku's first-launch card, during a live call, or while a
   move to My Cloud is under way.
 - **Never on a branded build** (`brandStatus().source === "file"`), any kind, as the What's new popup.
 - **Sponsor cards** also skip a desktop whose organization's policy limits the AI providers (company models only, or a
@@ -215,7 +215,7 @@ update's own row never raises it.
 reaches installs within the hour, and a bump that never ships would list a release nobody can get):
 
 ```sh
-gh release view v0.1.176 -R milind-soni/OpenMausBot --json body,publishedAt > /tmp/release.json
+gh release view v0.1.176 -R milind-soni/A Ku --json body,publishedAt > /tmp/release.json
 jq -r .body /tmp/release.json > /tmp/notes.md
 node scripts/release-notes-feed.mjs 0.1.176 /tmp/notes.md --date "$(jq -r .publishedAt /tmp/release.json)"
 ```
@@ -280,13 +280,13 @@ messages on, and never once ModelGo is set up (a saved key or a ready ModelGo pr
 means a `sponsor` card with the same words, its mark and `MODELGO_URL` as its `open_url`, in a release whose app treats
 `modelgo-offer-2026-12` as that card's seen id.
 
-## The MausBot for Chrome card
+## The A Ku for Chrome card
 
-MausBot for Chrome ([browser-extension.md](browser-extension.md)) is announced with a feed card, not a release popup, so
+A Ku for Chrome ([browser-extension.md](browser-extension.md)) is announced with a feed card, not a release popup, so
 it can go up the day the store listing is public and come down on its own. Add it to `announcements/announcements.json`
 once the listing is public, with the listing's address as its `open_url` in place of the guide's below, and set
-`minVersion` to the first release whose server has MausBot's sign-in routes, so nobody is sent to an extension their
-app can't connect to. It goes to the desktop app's own page only: that is where **Connect with the OpenMausBot app**
+`minVersion` to the first release whose server has A Ku's sign-in routes, so nobody is sent to an extension their
+app can't connect to. It goes to the desktop app's own page only: that is where **Connect with the A Ku app**
 works.
 
 ```json
@@ -295,8 +295,8 @@ works.
   "kind": "product",
   "label": "New",
   "title": "Your bots in Chrome's side panel",
-  "body": "MausBot for Chrome lets you chat with your bots from every place, ask them about the page you're on, and hand a bot a tab to work in.",
-  "primary": { "label": "Get MausBot", "action": { "open_url": "https://github.com/kaungkhantko26/A-Ku/blob/main/docs/browser-extension.md" } },
+  "body": "A Ku for Chrome lets you chat with your bots from every place, ask them about the page you're on, and hand a bot a tab to work in.",
+  "primary": { "label": "Get A Ku", "action": { "open_url": "https://github.com/kaungkhantko26/A-Ku/blob/main/docs/browser-extension.md" } },
   "ends": "2027-03-01T00:00:00Z",
   "audience": { "minVersion": "0.1.196", "surfaces": ["desktop"] }
 }

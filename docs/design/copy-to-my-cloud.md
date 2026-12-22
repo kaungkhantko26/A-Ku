@@ -68,7 +68,7 @@ two places listen on one outside identity is not copied switched on.
 | App events (connected-app trigger subscriptions) | The definition, switched off | See "App events" below. Switched on in both places, both react to the same event: that is the person's choice, and the result names the ones that are on here |
 | Webhooks (inbound addresses) | The definition, switched off, with an address and secret of My Cloud's own | The computer's address is never shared |
 | Routines and calls | The definition and finished runs, switched off | See "Schedules" |
-| Chat-channel bot tokens, the phone link, the MausBot MCP link | No | The send has never carried them; each place has its own |
+| Chat-channel bot tokens, the phone link, the A Ku MCP link | No | The send has never carried them; each place has its own |
 | A model on the home network | No | My Cloud cannot reach it |
 
 ## App events
@@ -336,20 +336,20 @@ never sent again, its automations never went, the copy's check passed, and a lat
 
 ### The first time a bot arrives
 
-- In a copy, My Cloud's own MausBot and its Chief change in one case only, below. Otherwise the arriving MausBot is
+- In a copy, My Cloud's own A Ku and its Chief change in one case only, below. Otherwise the arriving A Ku is
   an ordinary bot there, named after the computer, and My Cloud's own stays what it is, used or not
-  (`server/default-bot.ts` `takeArrivingDefaultBot`). The move keeps its own rule: there the arriving MausBot becomes
-  My Cloud's MausBot whenever nobody used the one My Cloud made.
+  (`server/default-bot.ts` `takeArrivingDefaultBot`). The move keeps its own rule: there the arriving A Ku becomes
+  My Cloud's A Ku whenever nobody used the one My Cloud made.
 - Which bot is Chief on My Cloud does not change in a copy, on a bot's first arrival or later, with one exception
   below. The copy does not send the Chief's fields (`electron/cloud-send-kinds.mjs` `sendBotFields`; My Cloud acts
   only on the fields it is sent), does not compare them, and does not name the difference. The move still carries them.
-- The exception is a My Cloud where nothing at all was ever done. When the computer's own MausBot arrives there for
-  the first time, it becomes the Chief and the MausBot, and the one My Cloud made for itself is archived as in a
-  move. My Cloud then shows one MausBot, the one with the person's chats. My Cloud decides this
+- The exception is a My Cloud where nothing at all was ever done. When the computer's own A Ku arrives there for
+  the first time, it becomes the Chief and the A Ku, and the one My Cloud made for itself is archived as in a
+  move. My Cloud then shows one A Ku, the one with the person's chats. My Cloud decides this
   (`server/cloud-send-kinds.ts` `placeUntouched`), and only a Cloud that says it knows the rule is asked (`copyChief`
   in `server/environment.ts`). An older Cloud is sent nothing at all (see "Before it starts").
 - Anything done on My Cloud counts as use, and the Chief stays: the starter was written to, renamed or otherwise
-  changed (its look, voice, approval, tools, memory or habits differ from how a MausBot is made: `asMade`), has memory
+  changed (its look, voice, approval, tools, memory or habits differ from how a A Ku is made: `asMade`), has memory
   or a second conversation; the copy found a login, a secret, 1Password, a skill, a key, an MCP server, a mailbox, an
   app the person connected or a profile filled in there before it sent anything (`owned`; the connected-apps account a
   Cloud comes with does not count); there is a room; there is a routine (other than the watch My Cloud made, unchanged), a
@@ -358,15 +358,15 @@ never sent again, its automations never went, the copy's check passed, and a lat
   the ones its own record says a copy brought; their chats and automations arrive after their fields, so in a first
   copy they do not count as use.
 - In every other case the Chief stays too: a bot the person made Chief there, and any bot that is not the computer's
-  MausBot, whatever is Chief on the computer.
+  A Ku, whatever is Chief on the computer.
 
 Known limits:
 
-- The computer's MausBot is copied only once the person used it. If other bots were copied first and the MausBot
+- The computer's A Ku is copied only once the person used it. If other bots were copied first and the A Ku
   arrives on a later copy, their chats and automations are on My Cloud by then, so it counts as in use: My Cloud's
-  own MausBot stays the MausBot and the Chief, and the arriving one is named after the computer.
+  own A Ku stays the A Ku and the Chief, and the arriving one is named after the computer.
 - A Cloud that copied before it knew the rule also keeps both.
-- So does a first copy in which the MausBot's fields did not arrive but other bots' chats did: by the next copy My
+- So does a first copy in which the A Ku's fields did not arrive but other bots' chats did: by the next copy My
   Cloud counts as in use.
 - A bot, skill, login or automation deleted on My Cloud after a copy is not brought back.
   An MCP server, an AI key or a mailbox deleted there is copied again by the next copy (an MCP server as it is on the
@@ -462,8 +462,8 @@ shown; changes to things already there still go.
 
 A copy first asks My Cloud whether it knows a copy (`copyChief` in `/.well-known/openmausbot/environment`), before it
 reads or records anything. Every release before copies (v0.1.201 to v0.1.206) answers `move: 1` without it and drops
-`copy`, `first` and `bringing` from what it is sent, so it would take a copy for a move: this computer's MausBot would
-become its MausBot while the starter stayed Chief and shown, two MausBots for good. Such a Cloud is sent nothing, and
+`copy`, `first` and `bringing` from what it is sent, so it would take a copy for a move: this computer's A Ku would
+become its A Ku while the starter stayed Chief and shown, two MausBots for good. Such a Cloud is sent nothing, and
 the copy says "My Cloud needs an update before it can receive bots from this computer. It updates by itself; try again
 later." The copy after My Cloud updated is a first copy (`electron/cloud-send.mjs` `assertTakesMove`).
 

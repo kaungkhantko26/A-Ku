@@ -1,4 +1,4 @@
-# Bots that know OpenMausBot
+# Bots that know A Ku
 
 Run the isolated recipe:
 
