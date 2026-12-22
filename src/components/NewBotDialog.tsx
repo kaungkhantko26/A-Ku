@@ -171,10 +171,10 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
   return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-3 sm:p-5" hidden={!defaultsMode && parent.state.appSettingsOpen}>
     <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} aria-busy={saving} tabIndex={-1}
       className={cn("flex w-full flex-col overflow-hidden rounded-[22px] border border-hairline/50 bg-panel shadow-2xl outline-none", compact ? "max-h-[94dvh] max-w-[440px]" : "h-[min(760px,94dvh)] max-w-[900px]")}>
-      <div className="flex shrink-0 items-center justify-between border-b border-hairline/40 px-5 py-4">
+      <div className={cn("relative flex shrink-0 items-center px-5 py-4", compact ? "justify-center" : "justify-between border-b border-hairline/40")}>
         <h2 className="text-[17px] font-semibold text-ink">{title}</h2>
         <button type="button" onClick={() => closeRef.current()} aria-label={t("common.close")}
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-40"><X size={18} className="pointer-events-none" /></button>
+          className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-40", compact && "absolute right-3")}><X size={18} className="pointer-events-none" /></button>
       </div>
         {ready && checkerModel !== undefined && <CheckerModelLine bot={bot} {...checkerModel} instances={parent.state.instances} />}
         {team && !defaultsMode && teamName && <WhoCanUse team={teamName} department={bot.section?.trim() || undefined} everyone={everyone} disabled={saving} onChange={setEveryone} />}
@@ -221,10 +221,10 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
       </div>
       {error && <p role="alert" className="max-h-24 overflow-y-auto border-t border-hairline/40 px-5 py-3 text-[13px] text-danger">{error}</p>}
       {compact && <button type="button" onClick={() => setMoreSettings(true)} className="mx-5 mb-2 text-left text-[12px] text-ink-secondary hover:text-ink">{t("botIdentity.moreSettings")}</button>}
-      <div className="flex shrink-0 justify-end gap-2 border-t border-hairline/40 px-5 py-3">
-        <button type="button" onClick={() => closeRef.current()} className="rounded-lg px-4 py-2 text-[13px] text-ink-secondary hover:bg-control">{t("common.cancel")}</button>
+      <div className={cn("flex shrink-0 gap-2 px-5 py-3", !compact && "justify-end border-t border-hairline/40")}>
+        <button type="button" onClick={() => closeRef.current()} className={cn("rounded-lg px-4 py-2 text-[13px] text-ink-secondary hover:bg-control", compact && "flex-1 rounded-full bg-control")}>{t("common.cancel")}</button>
         <button type="button" disabled={!ready || saving || (!defaultsMode && !bot.name.trim())} onClick={() => void save()}
-          className="ui-button-primary flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-40">
+          className={cn("ui-button-primary flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-40", compact && "flex-1 rounded-full")}>
           {saving && <Loader2 size={15} className="animate-spin" />}{t(defaultsMode ? "newBot.saveDefaults" : "newBot.create")}
         </button>
       </div>
