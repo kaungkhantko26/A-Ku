@@ -3890,7 +3890,6 @@
   "connectors.tab.marketplace": "Chợ ứng dụng",
   "connectors.tab.connected": "Đã kết nối",
   "connectors.searchPlaceholder": "Tìm kiếm ứng dụng",
-  "connectors.notConfigured": "Các ứng dụng đã kết nối tạm thời không khả dụng. Hãy thử lại sau khi khởi động lại host, hoặc định cấu hình dịch vụ kết nối tại đó.",
   "connectors.openSettings": "Mở cài đặt",
   "connectors.featuredBefore": "Đang hiển thị các ứng dụng nổi bật.",
   "connectors.updateKey": "Cập nhật khóa ứng dụng đã kết nối",

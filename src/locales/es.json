@@ -4493,7 +4493,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Conectadas",
   "connectors.searchPlaceholder": "Buscar apps",
-  "connectors.notConfigured": "Las apps conectadas no están disponibles temporalmente. Inténtalo tras reiniciar el host, o configura allí el servicio de conexión.",
   "connectors.openSettings": "Abrir ajustes",
   "connectors.featuredBefore": "Mostrando apps destacadas.",
   "connectors.updateKey": "Actualiza tu clave de apps conectadas",

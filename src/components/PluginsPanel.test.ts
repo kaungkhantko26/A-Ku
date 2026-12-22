@@ -277,17 +277,17 @@ describe("connected apps setup notice", () => {
     });
   });
 
-  it("still warns when the managed service really is unavailable", () => {
+  it("says catalog apps need the connection service, without treating Apps as down", () => {
     expect(connectorSetupNotice({ ...base, setup: "service-unavailable" })).toEqual({
       key: "connectors.notConfigured",
-      tone: "warning",
+      tone: "info",
     });
   });
 
-  it("keeps the warning for an older host that does not say why", () => {
+  it("keeps that notice for an older host that does not say why", () => {
     expect(connectorSetupNotice({ ...base, setup: undefined })).toEqual({
       key: "connectors.notConfigured",
-      tone: "warning",
+      tone: "info",
     });
   });
 

@@ -6809,7 +6809,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Terhubung",
   "connectors.searchPlaceholder": "Cari aplikasi",
-  "connectors.notConfigured": "Aplikasi terhubung untuk sementara tidak tersedia. Coba lagi setelah memulai ulang host, atau konfigurasikan layanan koneksi di sana.",
   "connectors.setupTitle": "Aplikasi terhubung belum disiapkan",
   "connectors.setupNeeded": "Tambahkan kunci project di Pengaturan untuk menghubungkan Gmail, Slack, dan lainnya.",
   "connectors.setupNeededRemote": "Tambahkan kunci project di bagian Aplikasi terhubung self-host pada pengaturan host.",

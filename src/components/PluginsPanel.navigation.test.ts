@@ -148,11 +148,15 @@ describe("Apps pop-up", () => {
     fixture.overrides.set(HOSTED_CONNECTED, { ...everyApp(false), [HOSTED_MCP_APPS[0].id]: true });
     expect(render().html).toContain("2 connected");
   });
-  it.each(HOSTED_MCP_APPS)("finds $label by its own name and shows no other hosted card", (app) => {
+  it.each(HOSTED_MCP_APPS)("finds $label by its own name", (app) => {
     fixture.overrides.set(SEARCH, app.label.toLowerCase());
     const html = render().html;
     expect(html).toContain(`data-hosted-app="${app.id}"`);
-    expect(html.match(/data-hosted-app="/g)).toHaveLength(1);
+    for (const other of HOSTED_MCP_APPS) {
+      if (other.id === app.id) continue;
+      const haystack = `${other.label} ${other.keywords} ${other.id}`.toLowerCase();
+      if (!haystack.includes(app.label.toLowerCase())) expect(html).not.toContain(`data-hosted-app="${other.id}"`);
+    }
   });
   it("shows a hosted card under Connected only while it is not known to be disconnected", () => {
     fixture.overrides.set(TAB, "connected");
@@ -617,17 +621,17 @@ describe("Apps pop-up", () => {
     // Postiz's own card lives in Social, so Social counts it beside the catalog's one social app.
     expect(headings).toEqual(["Connected", "Productivity", "Communication", "Social", "All apps"]);
     // AdPlug's cards live in Marketing, which this catalog has no app in: it stays inline all the same, and Design moves to More.
-    expect(tree.filter((node) => node.props["data-apps-category"]).map((node) => node.props["data-apps-category"])).toEqual(["Productivity", "Communication", "Social", "Analytics", "marketing"]);
+    expect(tree.filter((node) => node.props["data-apps-category"]).map((node) => node.props["data-apps-category"])).toEqual(["Productivity", "Communication", "Social", "Developer tools", "marketing"]);
     expect(html).toContain('aria-label="More categories"');
     // The dialog clips overflow, so the menu must portal out of it rather than open in place.
     expect(tree.find((node) => node.props.ariaLabel === "More categories")!.props.placement).toBeUndefined();
-    tree.find((node) => node.props["data-apps-category"] === "Analytics")!.props.onClick!();
-    const analytics = render();
-    expect(analytics.html.match(/data-app-tile="(?!whop)[^"]*"/g)).toEqual(['data-app-tile="analytics"']);
-    expect(analytics.html).not.toContain("data-hosted-app=");
-    expect([...analytics.html.matchAll(/<h3 id="[^"]*"[^>]*>([^<]*)/g)].map((match) => match[1])).toEqual(["Analytics"]);
-    expect(chip(analytics.nodes, "all").props["aria-pressed"]).toBe(false);
-    expect(analytics.nodes.find((node) => node.props["data-apps-category"] === "Analytics")!.props["aria-pressed"]).toBe(true);
+    tree.find((node) => node.props["data-apps-category"] === "Developer tools")!.props.onClick!();
+    const developer = render();
+    expect(developer.html).toContain('data-hosted-app="github"');
+    expect(developer.html).toContain('data-hosted-app="vercel"');
+    expect([...developer.html.matchAll(/<h3 id="[^"]*"[^>]*>([^<]*)/g)].map((match) => match[1])).toEqual(["Developer tools"]);
+    expect(chip(developer.nodes, "all").props["aria-pressed"]).toBe(false);
+    expect(developer.nodes.find((node) => node.props["data-apps-category"] === "Developer tools")!.props["aria-pressed"]).toBe(true);
     fixture.overrides.set(20, null);
     const again = render();
     expect(again.html.match(/>View all</g)).toHaveLength(1);
@@ -639,7 +643,7 @@ describe("Apps pop-up", () => {
 
   const MCP_SERVERS = 25, SUGGESTIONS = 29;
   const headings = (html: string) => [...html.matchAll(/<h3 id="[^"]*"[^>]*>([^<]*)/g)].map((match) => match[1]);
-  const tiles = (html: string) => [...html.matchAll(/data-app-tile="([^"]*)"/g)].map((match) => match[1]).filter((slug) => !HOSTED_MCP_APPS.some((app) => app.id === slug));
+  const tiles = (html: string) => [...html.matchAll(/data-app-tile="([^"]*)"/g)].map((match) => match[1]);
   const server = (name: string, extra: Record<string, unknown> = {}) => ({ name, type: "http", url: `https://${name}.example/mcp`, headerKeys: [], enabled: true, ...extra });
   const suggestedAction = (tree: Node[]) => tree.find((node) => node.props.id === "apps-section-suggested")!.props.viewAll as { label: string; onClick: () => void } | undefined;
 
@@ -708,7 +712,7 @@ describe("Apps pop-up", () => {
     expect(tiles(html)).toEqual(["mailchimp"]);
     fixture.overrides.set(CATEGORY, "Productivity");
     ({ html } = render());
-    expect(html).not.toContain("data-hosted-app=");
+    expect([...html.matchAll(/data-hosted-app="([^"]*)"/g)].map((match) => match[1])).toEqual(["linear", "notion", "figma"]);
   });
 
   it("drops an app from Suggested once it is connected, and leaves the section out when nothing is left", () => {

@@ -2149,7 +2149,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Connectées",
   "connectors.searchPlaceholder": "Rechercher des apps",
-  "connectors.notConfigured": "Les apps connectées sont temporairement indisponibles. Réessayez après avoir redémarré l'hôte, ou configurez-y le service de connexion.",
   "connectors.openSettings": "Ouvrir les réglages",
   "connectors.featuredBefore": "Affichage des apps en vedette.",
   "connectors.updateKey": "Mettez à jour votre clé des apps connectées",

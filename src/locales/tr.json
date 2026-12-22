@@ -5773,7 +5773,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Bağlandı",
   "connectors.searchPlaceholder": "Uygulamalarda ara",
-  "connectors.notConfigured": "Bağlı uygulamalar geçici olarak kullanılamıyor. Ana bilgisayarı yeniden başlattıktan sonra tekrar deneyin veya bağlantı hizmetini orada yapılandırın.",
   "connectors.openSettings": "Ayarları aç",
   "connectors.featuredBefore": "Öne çıkan uygulamalar gösteriliyor.",
   "connectors.updateKey": "Bağlı uygulamalar anahtarınızı güncelleyin",

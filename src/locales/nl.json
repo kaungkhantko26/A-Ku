@@ -6974,7 +6974,6 @@
   "connectors.tab.marketplace": "Marketplace",
   "connectors.tab.connected": "Verbonden",
   "connectors.searchPlaceholder": "Apps zoeken",
-  "connectors.notConfigured": "Verbonden apps zijn tijdelijk niet beschikbaar. Probeer het opnieuw nadat je de host hebt herstart, of configureer daar de verbindingsdienst.",
   "connectors.setupTitle": "Verbonden apps zijn nog niet ingesteld",
   "connectors.setupNeeded": "Voeg een projectsleutel toe in Instellingen om Gmail, Slack en meer te verbinden.",
   "connectors.setupNeededRemote": "Voeg een projectsleutel toe onder Verbonden apps zelf hosten in de instellingen van de host.",

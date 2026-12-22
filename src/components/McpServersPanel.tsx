@@ -36,6 +36,20 @@ import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
 import { SavedKeysReset } from "./SavedKeysReset";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedEntry, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, PARTNER_APPS, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
+import { useGithubConnected, useGithubSignIn } from "@/lib/github-sign-in";
+import type { DirectConnectorStatus, GithubConnectorIdentity, VercelConnectorIdentity } from "../../shared/direct-connectors";
+import { isDirectConnectorId } from "../../shared/direct-connectors";
+
+function directHeadline(status: DirectConnectorStatus | undefined): string | null {
+  if (!status?.identity) return status?.error ?? null;
+  if ("login" in status.identity) {
+    const identity = status.identity as GithubConnectorIdentity;
+    return identity.name ? `${identity.name} (@${identity.login})` : `@${identity.login}`;
+  }
+  const identity = status.identity as VercelConnectorIdentity;
+  const who = identity.name ? `${identity.name} (@${identity.username})` : `@${identity.username}`;
+  return identity.teams.length ? `${who} · ${identity.teams.join(", ")}` : who;
+}
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
 import { openBotSettings } from "./bot-panel/panel-link";
 
@@ -148,6 +162,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
   /** A failed card action belongs to that card alone: the cards share one instance, and `error` shows on every one. */
   const [cardFailure, setCardFailure] = useState<{ id: HostedMcpAppId; message: string } | null>(null);
   const [keys, setKeys] = useState<Partial<Record<HostedMcpAppId, string>>>({});
+  const githubSignedIn = useGithubConnected();
+  const githubView = useGithubSignIn();
+  const [direct, setDirect] = useState<Partial<Record<"github" | "vercel", DirectConnectorStatus>>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [signInsLocked, setSignInsLocked] = useState<"keys" | "read" | null>(null);
   const loadGeneration = useRef(0);
@@ -191,11 +208,22 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       });
   }, []);
 
+  const loadDirect = useCallback(() => {
+    return api("/api/connectors/direct")
+      .then((result) => {
+        if (!mounted.current) return;
+        const connectors = result?.connectors;
+        if (connectors && typeof connectors === "object") setDirect(connectors);
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     mounted.current = true;
     void load();
+    void loadDirect();
     return () => { mounted.current = false; loadGeneration.current += 1; };
-  }, [load, refreshKey]);
+  }, [load, loadDirect, refreshKey]);
 
   const busyNow = useRef<string | null>(null);
   busyNow.current = busy;
@@ -404,8 +432,85 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     }
   }
 
+  const connectDirect = async (app: HostedApp) => {
+    if (!isDirectConnectorId(app.id) || !servers) return;
+    const token = keys[app.id]?.trim();
+    const useSignIn = app.id === "github" && !token && githubSignedIn === true;
+    if (!token && !useSignIn) {
+      if (app.id === "vercel" && "oauth" in app) {
+        const existing = servers.find((server) => hostedOf(server) === app);
+        if (existing) { await signIn(existing); return; }
+        setBusy(`hosted:${app.id}`);
+        loadGeneration.current += 1;
+        setError(null);
+        setCardFailure(null);
+        setNotice(null);
+        let added: McpServerListing | undefined;
+        try {
+          const name = hostedServerName(app, servers);
+          const result = await api("/api/mcp/servers", { method: "POST", body: JSON.stringify({ name, type: "http", url: app.url, enabled: false }) });
+          if (!mounted.current) return;
+          added = listed(result.servers).find((server: McpServerListing) => server.name === name && hostedOf(server) === app);
+          if (!added) throw new Error(t("hostedMcp.setupFailed", { service: app.label }));
+        } catch (cause) {
+          if (mounted.current) setCardFailure({ id: app.id, message: cause instanceof Error ? cause.message : String(cause) });
+        } finally { if (mounted.current) setBusy(null); }
+        if (added && mounted.current) await signIn(added);
+      }
+      return;
+    }
+    setBusy(`hosted:${app.id}`);
+    loadGeneration.current += 1;
+    setError(null);
+    setCardFailure(null);
+    setNotice(null);
+    try {
+      const result = await api(`/api/connectors/direct/${app.id}/connect`, {
+        method: "POST",
+        body: JSON.stringify(token ? { token } : { useSignIn: true }),
+      }) as DirectConnectorStatus & { servers?: McpServerListing[] };
+      if (!mounted.current) return;
+      if (result.servers) listed(result.servers);
+      setDirect((current) => ({ ...current, [app.id]: result }));
+      setKeys((current) => ({ ...current, [app.id]: "" }));
+      if (result.error) {
+        setCardFailure({ id: app.id, message: result.error });
+        return;
+      }
+      if (result.needsSignIn && result.server) {
+        const server = (result.servers ?? servers).find((item) => item.name === result.server);
+        if (server) await signIn(server);
+        return;
+      }
+      if (result.connected) setNotice({ key: "hostedMcp.connected", params: { service: app.label } });
+    } catch (cause) {
+      if (mounted.current) setCardFailure({ id: app.id, message: cause instanceof Error ? cause.message : String(cause) });
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  };
+
+  const testDirect = async (app: HostedApp) => {
+    if (!isDirectConnectorId(app.id)) return;
+    setBusy(`hosted:${app.id}`);
+    setCardFailure(null);
+    try {
+      const result = await api(`/api/connectors/direct/${app.id}/test`, { method: "POST" }) as DirectConnectorStatus;
+      if (!mounted.current) return;
+      setDirect((current) => ({ ...current, [app.id]: result }));
+      if (result.error) setCardFailure({ id: app.id, message: result.error });
+      else setNotice({ key: "directConnect.tested", params: { service: app.label } });
+      void load();
+    } catch (cause) {
+      if (mounted.current) setCardFailure({ id: app.id, message: cause instanceof Error ? cause.message : String(cause) });
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  };
+
   const connectHosted = async (app: HostedApp) => {
     if (!servers || busy !== null || signingIn !== null) return;
+    if (isDirectConnectorId(app.id)) { await connectDirect(app); return; }
     const existing = servers.find((server) => hostedOf(server) === app);
     if ("key" in app) { await connectWithKey(app, existing); return; }
     if (existing) { await signIn(existing); return; }
@@ -479,6 +584,12 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     forgetProbe(server.name);
     try {
       // A key card's server is the key, so disconnecting removes it and the key with it.
+      if (card && isDirectConnectorId(card.id)) {
+        const result = await api(`/api/connectors/direct/${card.id}/disconnect`, { method: "POST" });
+        listed(result.servers);
+        setDirect((current) => ({ ...current, [card.id]: result }));
+        return;
+      }
       if (card && "key" in card) {
         listed((await api(`/api/mcp/servers/${server.name}`, { method: "DELETE" })).servers);
         return;
@@ -575,11 +686,11 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
             {"partner" in app && <span data-partner-label className="shrink-0 rounded-full bg-control px-1.5 text-[11px] font-medium leading-4 text-ink-secondary">{t("hostedMcp.partner")}</span>}
             {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>
+          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={directHeadline(isDirectConnectorId(app.id) ? direct[app.id] : undefined) ?? t(app.description)}>{directHeadline(isDirectConnectorId(app.id) ? direct[app.id] : undefined) ?? t(app.description)}</p>
         </div>
         {server && signingIn === server.name ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
           <button type="button" aria-label={t(connected ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: app.label })}
-            disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length) || ("key" in app && !keys[app.id]?.trim())))}
+            disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length) || ("key" in app && !keys[app.id]?.trim() && !(app.id === "github" && githubSignedIn === true) && !("oauth" in app))))}
             onClick={() => void (servers === null ? load() : connected && server ? signOut(server, app) : connectHosted(app))}
             className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
             {pending && (mine || busy === "load") ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
@@ -587,16 +698,27 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       </div>
       <div className="ps-[52px]">
       {"key" in app && !connected && servers !== null && <div className="mt-2 flex flex-col items-start gap-2">
+        {app.id === "github" && githubSignedIn === true && githubView.status?.state === "signed-in" && (
+          <p className="text-[12px] leading-4 text-ink-secondary">{t("directConnect.githubUseSignIn", { login: githubView.status.login })}</p>
+        )}
         <input type="password" value={keys[app.id] ?? ""} disabled={pending} autoComplete="off" spellCheck={false}
-          aria-label={t("hostedMcp.keyLabel", { service: app.label })} placeholder={t("hostedMcp.keyPlaceholder", { service: app.label })}
+          aria-label={t(isDirectConnectorId(app.id) ? "directConnect.tokenLabel" : "hostedMcp.keyLabel", { service: app.label })} placeholder={t(isDirectConnectorId(app.id) ? "directConnect.tokenPlaceholder" : "hostedMcp.keyPlaceholder", { service: app.label })}
           onChange={(event) => { const value = event.target.value; setKeys((current) => ({ ...current, [app.id]: value })); }}
           onKeyDown={(event) => { if (event.key === "Enter") void connectHosted(app); }}
           className="h-8 w-full min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-1 focus:ring-accent/50" />
         <button type="button" onClick={() => void openExternalLink(app.key.url)} className="inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">
-          {t("hostedMcp.getKey", { service: app.label })}
+          {t(isDirectConnectorId(app.id) ? "directConnect.getToken" : "hostedMcp.getKey", { service: app.label })}
           <ExternalLink size={11} aria-hidden="true" />
         </button>
       </div>}
+      {isDirectConnectorId(app.id) && connected && server && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" disabled={pending} onClick={() => void testDirect(app)} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-control/80 px-3 text-[12px] font-medium text-ink hover:bg-raised-hover disabled:opacity-40">
+            <FlaskConical size={13} aria-hidden="true" /> {t("mcp.test")}
+          </button>
+          <Switch checked={server.enabled} disabled={pending} aria-label={t("mcp.toggleAria", { name: app.label, state: t(server.enabled ? "mcp.state.on" : "mcp.state.off") })} onClick={() => void toggle(server)} />
+        </div>
+      )}
       {"signUp" in app && !connected && <button type="button" onClick={() => void openExternalLink(app.signUp)} className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">
         {t("hostedMcp.signUp")}
         <ExternalLink size={11} aria-hidden="true" />
