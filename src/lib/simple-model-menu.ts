@@ -4,6 +4,7 @@ import { t } from "./i18n";
 import { modelOptionLabel } from "./model-label";
 import { filterCustomModels, partitionCustomModels, suggestedModels } from "./custom-models";
 import { engineDisplayName, isCustomOnly, SIGN_IN_FAMILY_LABEL, signInFamily, splitEngineRail } from "./engine-rail";
+import { isLocalLlmInstance } from "../../shared/local-llm";
 import { favoriteKey, favoriteModels, favoritesFirst, splitFavorites } from "./favorite-models";
 import { localModelDetail } from "./local-model";
 import { displayModelLabel, shortModelLabel } from "./model-friendly";
@@ -166,7 +167,7 @@ function localFrom(rows: readonly MenuModelRow[], mixed: boolean): number | null
 function heading(instance: InstanceInfo, listed: readonly InstanceInfo[]): Pick<MenuGroup, "label" | "provider" | "account"> {
   const provider = providerName(instance);
   const family = signInFamily(instance);
-  if (instance.serverKind === "ollama") return { label: provider, provider };
+  if (instance.serverKind === "ollama" || isLocalLlmInstance(instance)) return { label: provider, provider };
   if (instance.access === "api") return { label: `${provider} · ${t("model.simple.apiKey")}`, provider };
   const several = family !== undefined && listed.filter((other) => signInFamily(other) === family).length > 1;
   const account = several && engineDisplayName(instance) !== provider ? engineDisplayName(instance) : undefined;

@@ -227,6 +227,39 @@ describe("the way into API keys", () => {
     add.onAddApiKeys!();
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
   });
+
+  it("keeps OpenRouter on the API keys rail while it still needs a key", () => {
+    const openrouter: InstanceInfo = {
+      instanceId: "openrouter", driverKind: "openai-compat", displayName: "OpenRouter", access: "api",
+      snapshot: { state: "unavailable", reason: "No API key — open Settings → AI → Providers." },
+      models: { default: "", options: [] },
+    };
+    fixture.instances = [codex, openrouter];
+    const opened = open(bot("codex", "gpt-5.6"));
+    expect(rail(opened)!.props.instances.map((instance) => instance.instanceId)).toEqual(["codex", "openrouter"]);
+    expect(opened.html).toContain('aria-label="OpenRouter"');
+  });
+});
+
+describe("the picker with a Codex Ollama inject model", () => {
+  it("opens the shared Ollama engine instead of Codex setup", () => {
+    const missingCodex: InstanceInfo = {
+      ...codex, snapshot: { state: "unavailable", reason: "`codex` CLI not found" },
+      models: { default: "gpt-5.6", options: [{ id: "gpt-5.6", label: "GPT-5.6" }, qwen] },
+    };
+    const ollama: InstanceInfo = {
+      instanceId: "openai-compat-ollama", driverKind: "openai-compat", displayName: "Ollama", access: "custom",
+      serverKind: "ollama", url: "http://127.0.0.1:11434/v1", placeholderKey: true,
+      snapshot: { state: "available", authenticated: true },
+      models: { default: "qwen3", options: [{ id: "qwen3", label: "qwen3", custom: true }] },
+    };
+    fixture.instances = [missingCodex, ollama];
+    const opened = open(bot("codex", "ollama::qwen3"));
+    expect(rail(opened)!.props.instances.map((instance) => instance.instanceId)).toEqual(["codex", "openai-compat-ollama"]);
+    expect(menu(opened.html)).toContain("Ollama");
+    expect(menu(opened.html)).not.toContain("`codex` CLI not found");
+    expect(menu(opened.html)).toContain(">qwen3<");
+  });
 });
 
 describe("the way into local models", () => {

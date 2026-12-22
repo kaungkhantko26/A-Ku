@@ -52,8 +52,8 @@ export function onThisNetwork(url: string): boolean {
 const DEFAULT_MODELS: ModelCatalog = {
   default: "meta-llama/llama-3.3-70b-instruct",
   options: [
-    { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B (OpenRouter)", custom: true },
-    { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)", custom: true },
+    { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B (OpenRouter)" },
+    { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)" },
   ],
 };
 
@@ -255,7 +255,10 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
   defaultConfig: () => decodeConfig({}),
 
   async create(input) {
-    const { config } = input;
+    const loopbackRouter = process.env.OMB_OPENROUTER_URL?.trim() ?? "";
+    const config = input.config.apiKeyEnv === "OMB_OPENROUTER_API_KEY" && /^http:\/\/127\.0\.0\.1:\d{1,5}(?:\/[^\s]*)?$/.test(loopbackRouter)
+      ? { ...input.config, url: loopbackRouter.replace(/\/+$/, "") }
+      : input.config;
     // An instance naming its own key variable reads only that one: the workspace key must not reach its host.
     const ownKeyVariable = config.apiKeyEnv !== DEFAULT_KEY_ENV;
     const savedKey =
@@ -283,10 +286,10 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           default: config.model,
           options: seeded.options.some((model) => model.id === config.model)
             ? seeded.options
-            : [{ id: config.model, label: config.model, custom: true }, ...seeded.options],
+            : [{ id: config.model, label: config.model }, ...seeded.options],
         }
       : seeded;
-    const openRouter = Boolean(apiKey) && !config.managedModels && isOpenRouterOrigin(config.url);
+    const openRouter = Boolean(apiKey) && !config.managedModels && (isOpenRouterOrigin(config.url) || config.apiKeyEnv === "OMB_OPENROUTER_API_KEY");
     const gemini = isGeminiOrigin(config.url);
     const freeTier = () => openRouter ? openRouterFreeTier(apiKey, config.url) : Promise.resolve(null);
 
@@ -404,7 +407,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
             label: openRouter ? freeLabel(label, row) : label,
             ...(contextWindow ? { contextWindow } : {}),
             ...(takesEffort(id, row) ? { variants: EFFORT_CHOICES } : {}),
-            ...(config.catalog === "openai" || glm ? {} : { custom: true }),
+            ...(config.catalog === "openai" || glm || openRouter ? {} : { custom: true }),
           });
         }
         if (!options.length) return;
@@ -433,7 +436,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         if (config.model && !ordered.some((model) => model.id === config.model)) {
           // A single-model llama.cpp server answers any model name with the one model it serves.
           const contextWindow = rows.length === 1 && rows[0].owned_by === "llamacpp" ? servingWindows.get(String(rows[0].id)) : undefined;
-          ordered.unshift({ id: config.model, label: config.model, ...(contextWindow ? { contextWindow } : {}), custom: true });
+          ordered.unshift({ id: config.model, label: config.model, ...(contextWindow ? { contextWindow } : {}), ...(config.catalog === "openai" || glm || openRouter ? {} : { custom: true }) });
         }
         catalog = { default: config.model ?? freeDefault(freeTools) ?? ordered[0].id, options: ordered };
       } catch {}

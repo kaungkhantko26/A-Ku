@@ -206,6 +206,9 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // A loopback Ollama stand-in only: a fixture may point discovery at its own fake.
   const ollamaHost = parentEnv.OLLAMA_HOST?.trim() ?? "";
   if (/^(?:https?:\/\/)?127\.0\.0\.1:\d{1,5}$/.test(ollamaHost)) childEnv.OLLAMA_HOST = ollamaHost;
+  // A loopback OpenRouter stand-in only: a fixture never sends a saved key to the real OpenRouter.
+  const openrouterUrl = parentEnv.OMB_OPENROUTER_URL?.trim() ?? "";
+  if (/^http:\/\/127\.0\.0\.1:\d{1,5}(?:\/[^\s]*)?$/.test(openrouterUrl)) childEnv.OMB_OPENROUTER_URL = openrouterUrl;
   // A loopback fake only: the key never reaches a real provider.
   const liveUrl = parentEnv.OMB_OPENAI_LIVE_URL?.trim() ?? "";
   if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(liveUrl)) {

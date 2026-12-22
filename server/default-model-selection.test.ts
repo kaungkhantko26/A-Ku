@@ -24,6 +24,16 @@ const claude = {
 };
 
 describe("new bot default model selection", () => {
+  it("moves a Codex Ollama inject pick onto the shared Local LLM engine", () => {
+    const ollama = {
+      instanceId: "openai-compat-ollama", driverKind: "openai-compat", access: "custom" as const,
+      snapshot: { state: "available", authenticated: true } satisfies ProviderSnapshot,
+      models: { default: "qwen3:8b", options: [{ id: "qwen3:8b", label: "qwen3:8b" }] },
+      serverKind: "ollama", displayName: "Ollama",
+    };
+    expect(selectDefaultModelSelection([codex, ollama], { instanceId: "codex", model: "ollama::qwen3:8b" }))
+      .toEqual({ instanceId: "openai-compat-ollama", model: "qwen3:8b" });
+  });
   it("accepts a configured API-key provider", () => {
     const instance = { ...codex, instanceId: "mistral", driverKind: "mistral", access: "api" as const };
     const preferred = { instanceId: "mistral", model: "selected-model" };

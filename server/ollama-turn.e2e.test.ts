@@ -78,6 +78,17 @@ it("discovers a local Ollama, lists its models, and runs a turn", async () => {
       return Boolean(current && !current.busy && current.messages.some((message) => message.text === "pong"));
     }, { timeout: 20_000 }).toBe(true);
     expect(ollama.chats.length).toBeGreaterThan(0);
+    const second = (await api("POST", "/api/bots", {
+      name: "Ollama fixture B",
+      modelSelection: { instanceId: engine!.instanceId, model: "llama3.2:latest" },
+    }, 201)).bot;
+    await api("POST", `/api/bots/${second!.id}/messages`, { text: "Reply with pong" }, 202);
+    await expect.poll(async () => {
+      const current = (await api("GET", "/api/bots")).bots?.find((item) => item.id === second!.id);
+      return Boolean(current && !current.busy && current.messages.some((message) => message.text === "pong"));
+    }, { timeout: 20_000 }).toBe(true);
+    const bots = (await api("GET", "/api/bots")).bots ?? [];
+    expect(bots.filter((item) => item.id === bot!.id || item.id === second!.id).every((item) => item.messages.some((message) => message.text === "pong"))).toBe(true);
   } finally {
     await fixture.close();
   }
