@@ -68,8 +68,10 @@ export type ObjectAvatarProps = {
 function ObjectAvatarComponent({ definition, fill, faceColor, material, size = 44, state = "idle", trackPointer = true, animated, label, kind }: ObjectAvatarProps) {
   const reduced = usePrefersReducedMotion();
   const cheering = useFinishCheer(state);
-  const live = !reduced && (animated ?? (ACTIVE_STATES.has(state) || cheering));
-  const shown = cheering && live ? DONE : objectLook(state);
+  const [hovered, setHovered] = useState(false);
+  const engaged = hovered && animated !== false && !reduced;
+  const live = !reduced && (animated ?? (ACTIVE_STATES.has(state) || cheering || engaged));
+  const shown = cheering && live ? DONE : objectLook(engaged && objectLook(state).state === "idle" ? "happy" : state);
   const options: AvatarOptions = {
     definition,
     color: fill,
@@ -97,6 +99,8 @@ function ObjectAvatarComponent({ definition, fill, faceColor, material, size = 4
     <span
       {...avatarMarks(kind, "mascot")}
       ref={host}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       className="inline-block shrink-0"
       style={{ width: size, height: size }}
       data-object-body={definition.id}

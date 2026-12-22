@@ -4474,3 +4474,12 @@ button:disabled.bg-danger {
 
 :root:lang(my) { --font-sans: "Myanmar MN", "Myanmar Sangam MN", "Noto Sans Myanmar", sans-serif; }
 :lang(my) { line-height: 1.65; }
+
+@keyframes aku-mascot-greet {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-4px) rotate(-6deg); }
+  70% { transform: translateY(-2px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aku-mascot-image:hover { animation: aku-mascot-greet 800ms ease-in-out infinite; }
+}
