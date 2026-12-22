@@ -24,6 +24,8 @@ OPENMAUSBOT_CUA_ARCHES=arm64 OPENMAUSBOT_CUA_ARCHES_PARTIAL=1 CSC_IDENTITY_AUTO_
 
 Installers appear in `release/`. Local builds are unsigned and not notarized. Desktop widgets need an Apple team signature and App Group. Runtime components are pinned and verified by the packaging scripts. Workspace data defaults to `~/.aku`.
 
+Unsigned and ad-hoc macOS builds cannot keep a stable Keychain ACL, so they use Chromium's mock keychain instead of the login item named "A Ku Safe Storage". Saved keys and cookies stay encrypted at rest, but that key is no longer protected by the login keychain. A Developer ID signed build keeps the real keychain.
+
 ## Attribution
 
 A Ku is derived from [OpenMausBot by Milind Soni](https://github.com/milind-soni/OpenMausBot), under Apache-2.0. Original copyright, LICENSE, NOTICE, and third-party notices remain applicable. The separately licensed enterprise module is not included. A Ku is an independent personal fork; its branding does not imply ownership of upstream code or provider services.
