@@ -1,6 +1,6 @@
 import { persistableInstanceConfigs, type AppConfig } from "./config.ts";
 import type { InstanceConfigMap } from "./contracts.ts";
-import { findOllama, ollamaOrigin, OLLAMA_PLACEHOLDER_KEY } from "./drivers/ollama.ts";
+import { findOllama, ollamaLocalUrls, ollamaOrigin, OLLAMA_PLACEHOLDER_KEY } from "./drivers/ollama.ts";
 import { addEndpoint, localServerAlreadyAdded } from "./openai-compat-endpoints.ts";
 
 export function ollamaEndpointUrl(origin: string): string {
@@ -16,7 +16,18 @@ export function ollamaAlreadyPresent(instances: InstanceConfigMap, origin: strin
   });
 }
 
+const ADOPT_MISS_MS = 15_000;
 let adopting: Promise<string | null> | null = null;
+let missedAt = 0;
+
+export function forgetOllamaAdoptMiss(): void {
+  missedAt = 0;
+}
+
+function localOllamaConfigured(instances: InstanceConfigMap): boolean {
+  return ollamaLocalUrls().some((origin) =>
+    ollamaAlreadyPresent(instances, origin) || localServerAlreadyAdded(instances, ollamaEndpointUrl(origin)));
+}
 
 /** Adds a running local Ollama as an engine when none is configured yet. */
 export async function adoptLocalOllama(options: {
@@ -36,8 +47,14 @@ async function adoptOnce(options: {
 }): Promise<string | null> {
   if (options.cfg.ollamaSkipAutoAdd) return null;
   const instances = persistableInstanceConfigs(options.cfg);
+  if (localOllamaConfigured(instances)) return null;
+  if (Date.now() - missedAt < ADOPT_MISS_MS) return null;
   const status = await (options.find ?? findOllama)();
-  if (status.state !== "ready" && status.state !== "no-models") return null;
+  if (status.state !== "ready" && status.state !== "no-models") {
+    missedAt = Date.now();
+    return null;
+  }
+  missedAt = 0;
   if (ollamaAlreadyPresent(instances, status.url)) return null;
   const url = ollamaEndpointUrl(status.url);
   if (localServerAlreadyAdded(instances, url)) return null;

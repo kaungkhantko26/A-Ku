@@ -2,7 +2,7 @@ import type { InstanceInfo, ModelSelection } from "@/state/store";
 import { needsCli, needsSignIn } from "@/components/EngineSetup";
 import { t } from "./i18n";
 import { modelOptionLabel } from "./model-label";
-import { filterCustomModels, partitionCustomModels, suggestedModels } from "./custom-models";
+import { filterCustomModels, partitionCustomModels, suggestedModels, windowModelRows } from "./custom-models";
 import { engineDisplayName, isCustomOnly, SIGN_IN_FAMILY_LABEL, signInFamily, splitEngineRail } from "./engine-rail";
 import { isLocalLlmInstance } from "../../shared/local-llm";
 import { favoriteKey, favoriteModels, favoritesFirst, splitFavorites } from "./favorite-models";
@@ -250,7 +250,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
       }
     }
     if (query) {
-      const rows = favoritesFirst(filterCustomModels(all, query), instance.instanceId).map(row);
+      const matched = favoritesFirst(filterCustomModels(all, query), instance.instanceId);
+      const rows = windowModelRows(matched, currentSelection?.model).map(row);
       return rows.length === 0 ? null
         : { kind: "models", rows, total: all.length, toggle: null, localFrom: localFrom(rows, mixed), signInForOwn: false, probing: false };
     }
@@ -262,7 +263,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
     const rest = others.filter((option) => !suggested.includes(option));
     const toggled = rest.length > 1 || rest.some((option) => option.older);
     const open = expanded.has(instance.instanceId) || !toggled;
-    const rows = (open ? [...suggested, ...rest] : suggested).map(row);
+    const shown = open ? [...suggested, ...rest] : suggested;
+    const rows = (open ? windowModelRows(shown, currentSelection?.model) : shown).map(row);
     const looking = probing.has(instance.instanceId) && own.length === all.length;
     if (rows.length === 0 && !toggled && !signedOut && !looking) return null;
     return {
@@ -289,7 +291,7 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
     groups,
     search,
     query,
-    results: query ? groups.reduce((sum, group) => sum + (group.body.kind === "models" ? group.body.rows.length : 0), 0) : null,
+    results: query ? pickable.reduce((sum, instance) => sum + filterCustomModels(models.get(instance.instanceId)!.all, query).length, 0) : null,
     empty: listed.length > 0 ? null : input.loading ? "loading" : "none",
     busy: input.loading || input.refreshing != null,
     hiddenSignedOut: input.hiddenSignedOut ?? 0,

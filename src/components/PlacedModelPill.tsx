@@ -13,7 +13,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { approvalModeFor, modelSwitchNeedsAsk } from "../../shared/approval-mode";
 import { offeredEffortLevels, type EffortLevel } from "../../shared/wire";
 import { cn } from "@/lib/cn";
-import { filterCustomModels } from "@/lib/custom-models";
+import { filterCustomModels, windowModelRows } from "@/lib/custom-models";
 import { engineDisplayName, isClaudeAccount, SIGN_IN_FAMILY_LABEL, signInFamily } from "@/lib/engine-rail";
 import { favoritesFirst, suggestedWithFavorites, useFavoriteModels } from "@/lib/favorite-models";
 import { t } from "@/lib/i18n";
@@ -186,7 +186,7 @@ function PlacedModelPicker({ bot, where, engines, quiet }: { bot: Bot; where: Wh
   const currentId = selection.instanceId === rail.instanceId ? options.find((option) => choiceIsSelected(option, selection))?.id : undefined;
   const found = filterCustomModels(options, query);
   const suggested = suggestedWithFavorites(options, rail.instanceId, rail.models.default, currentId, COMPACT_MODEL_COUNT, starred);
-  const listed = query ? favoritesFirst(found, rail.instanceId, starred) : showAll ? favoritesFirst(options, rail.instanceId, starred) : suggested;
+  const listed = windowModelRows(query ? favoritesFirst(found, rail.instanceId, starred) : showAll ? favoritesFirst(options, rail.instanceId, starred) : suggested, currentId);
   const fullPane = advanced && (
     <>
       {follows !== undefined && <FollowBotModelRow name={profile.name} follows={follows} onPick={() => { if (!busy && follows === false) write(botSelection); close(true); }}

@@ -106,6 +106,25 @@ function nobodyListening(error: unknown): boolean {
 const timedOut = (error: unknown) => (error as { name?: unknown } | undefined)?.name === "TimeoutError";
 
 const answered = new Map<string, boolean>();
+type ShownModel = { chat: false } | ({ chat: true } & Pick<OllamaModel, "tools" | "vision" | "thinking">);
+const shownModels = new Map<string, ShownModel>();
+
+function showKey(origin: string, model: OllamaModel): string {
+  return `${origin}\0${model.name}\0${model.bytes ?? ""}`;
+}
+
+async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = Array.from({ length: items.length });
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    for (;;) {
+      const index = next++;
+      if (index >= items.length) return;
+      out[index] = await fn(items[index]!);
+    }
+  }));
+  return out;
+}
 
 /** Whether this server has answered as Ollama: /api/tags with a list and /api/version with a version (some other servers
  * imitate /api/tags alone). Undefined until asked; a failed version request alone doesn't undo a yes. */
@@ -150,16 +169,25 @@ export async function probeOllama(url: string, options: ProbeOptions = {}): Prom
   else if (!answered.has(origin)) answered.set(origin, false);
   if (!models) return { state: "unreachable", url: origin, models: [], problem: "not-ollama" };
   if (options.capabilities) {
-    const asked = await Promise.all(models.map(async (model) => {
+    const asked = await mapPool(models, 4, async (model) => {
+      const key = showKey(origin, model);
+      const cached = shownModels.get(key);
+      if (cached) return cached.chat ? { ...model, tools: cached.tools, vision: cached.vision, ...(cached.thinking ? { thinking: cached.thinking } : {}) } : null;
       try {
         const response = await ask("/api/show", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: model.name }) });
         if (!response.ok) return model;
         const show: unknown = await readBoundedJson(response, JSON_BODY_LIMIT_BYTES);
-        return answersChats(show) ? { ...model, ...showCapabilities(show) } : null;
+        if (!answersChats(show)) {
+          shownModels.set(key, { chat: false });
+          return null;
+        }
+        const capabilities = showCapabilities(show);
+        shownModels.set(key, { chat: true, ...capabilities });
+        return { ...model, ...capabilities };
       } catch {
         return model;
       }
-    }));
+    });
     models = asked.filter((model) => model !== null);
   }
   return { state: models.length ? "ready" : "no-models", url: origin, ...(version ? { version } : {}), models };
@@ -197,4 +225,5 @@ export function isOllamaServer(config: unknown): boolean {
 
 export function forgetOllamaAnswers(): void {
   answered.clear();
+  shownModels.clear();
 }

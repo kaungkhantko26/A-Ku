@@ -1,4 +1,6 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,15 +25,22 @@ import {
   contextWindowsFromPs,
   loadedIdsFromPayloads,
   LOCAL_HOSTS,
+  forgetLocalInjectProbe,
   mergeLocalInject,
   probeLocalInjects,
   resolveInjectId,
 } from "./local-inject.ts";
 
 const scratchDirs: string[] = [];
+const probeServers: Server[] = [];
 
-afterEach(() => {
+afterEach(async () => {
+  forgetLocalInjectProbe();
   for (const dir of scratchDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const server of probeServers.splice(0)) {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });
 
 describe("inject ids", () => {
@@ -165,6 +174,29 @@ describe("Rapid-MLX discovery", () => {
       }));
     }, "darwin");
     expect(models).toEqual([]);
+  });
+
+  it("reuses one live local-model scan for a few seconds", async () => {
+    let hits = 0;
+    const server = createServer((request, response) => {
+      hits += 1;
+      response.setHeader("content-type", "application/json");
+      if (request.url === "/v1/models") return response.end(JSON.stringify({ data: [{ id: "llama3.2:latest" }] }));
+      if (request.url === "/api/ps") return response.end(JSON.stringify({ models: [] }));
+      response.statusCode = 404;
+      response.end("{}");
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    probeServers.push(server);
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const env = { OLLAMA_HOST: origin };
+    const first = await probeLocalInjects(env);
+    const afterFirst = hits;
+    const second = await probeLocalInjects(env);
+    expect(afterFirst).toBeGreaterThan(0);
+    expect(hits).toBe(afterFirst);
+    expect(second).toEqual(first);
+    expect(first.some((model) => model.id === "ollama::llama3.2:latest" || model.id === "local_ollama::llama3.2:latest")).toBe(true);
   });
 
   it.each(["linux", "win32"] as const)("never asks port 8000 on %s", async (platform) => {

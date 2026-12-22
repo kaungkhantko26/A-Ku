@@ -169,6 +169,62 @@ describe("finding Ollama", () => {
     expect(answeredAsOllama(url)).toBe(true);
   });
 
+  it("asks a large catalog what each model can do a few at a time", async () => {
+    let inflight = 0, peak = 0;
+    const models = Array.from({ length: 12 }, (_, index) => ({ name: `m${index}:latest`, details: { family: "llama" }, capabilities: ["completion"] }));
+    const server = createServer(async (request, response) => {
+      const path = request.url ?? "";
+      const json = (body: unknown) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify(body));
+      };
+      if (path === "/api/tags") return json({ models });
+      if (path === "/api/version") return json({ version: "0.12.6" });
+      if (path === "/api/show") {
+        inflight += 1;
+        peak = Math.max(peak, inflight);
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        inflight -= 1;
+        return json({ capabilities: ["completion"] });
+      }
+      response.writeHead(404).end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    running.push(server);
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    expect((await probeOllama(url, { capabilities: true })).models).toHaveLength(12);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(4);
+  });
+
+  it("reuses what /api/show already said about an unchanged model", async () => {
+    let shows = 0;
+    const models = Array.from({ length: 12 }, (_, index) => ({ name: `m${index}:latest`, size: 1000 + index, details: { family: "llama" } }));
+    const server = createServer(async (request, response) => {
+      const path = request.url ?? "";
+      const json = (body: unknown) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify(body));
+      };
+      if (path === "/api/tags") return json({ models });
+      if (path === "/api/version") return json({ version: "0.12.6" });
+      if (path === "/api/show") {
+        shows += 1;
+        return json({ capabilities: ["completion", "tools"] });
+      }
+      response.writeHead(404).end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    running.push(server);
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const first = await probeOllama(url, { capabilities: true });
+    expect(first.models.every((model) => model.tools === true)).toBe(true);
+    expect(shows).toBe(12);
+    const second = await probeOllama(url, { capabilities: true });
+    expect(second.models.every((model) => model.tools === true)).toBe(true);
+    expect(shows).toBe(12);
+  });
+
   it("goes by what a model can do over what it is called, once the server says", async () => {
     const assistant: FakeModel = { name: "embedded-assistant:latest", details: { family: "llama" }, capabilities: ["completion"] };
     const vectors: FakeModel = { name: "search-vectors:latest", details: { family: "custom" }, capabilities: ["embedding"] };
