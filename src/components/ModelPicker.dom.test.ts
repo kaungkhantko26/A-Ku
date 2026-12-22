@@ -776,4 +776,20 @@ describe("older models behind Show all", () => {
     flushSync(() => menuRow("Show suggested")!.click());
     expect(document.activeElement).toBe(menuRow("Show all"));
   });
+
+  it("mounts only a window of a long catalog, and search still reaches a model past that window", async () => {
+    fixture.advanced = true;
+    fixture.instances = [claude(numbered(80))];
+    render(scout("model-0"));
+    await openWith("click");
+    flushSync(() => menuRow("Show all")!.click());
+    const names = rows().map((row) => row.textContent ?? "");
+    expect(names.some((name) => name.includes("Model 0"))).toBe(true);
+    expect(names.some((name) => name.includes("Model 79"))).toBe(false);
+    expect(names.filter((name) => /^Model \d+/.test(name)).length).toBeLessThanOrEqual(40);
+    const search = document.querySelector<HTMLInputElement>("[data-menu-search]");
+    expect(search).toBeTruthy();
+    type(search!, "Model 79");
+    expect(rows().some((row) => row.textContent?.includes("Model 79"))).toBe(true);
+  });
 });

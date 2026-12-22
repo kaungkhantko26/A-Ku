@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterCustomModels, partitionCustomModels, suggestedModels } from "./custom-models";
+import { filterCustomModels, partitionCustomModels, suggestedModels, windowModelRows } from "./custom-models";
 
 const rows = [
   { id: "omlx::gemma-4-31b-it-bf16", label: "gemma-4-31b-it-bf16 (oMLX)", loaded: true },
@@ -55,5 +55,14 @@ describe("suggestedModels", () => {
   it("does not duplicate a current default", () => {
     const options = ["a", "b", "c"].map((id) => ({ id }));
     expect(suggestedModels(options, "b", "b", 3).map((option) => option.id)).toEqual(["b", "a", "c"]);
+  });
+});
+
+describe("windowModelRows", () => {
+  it("keeps a long catalog to the menu limit and still shows the current model", () => {
+    const rows = Array.from({ length: 80 }, (_, index) => ({ id: `model-${index}` }));
+    expect(windowModelRows(rows).map((row) => row.id)).toEqual(rows.slice(0, 40).map((row) => row.id));
+    expect(windowModelRows(rows, "model-70").map((row) => row.id)).toEqual([...rows.slice(0, 39).map((row) => row.id), "model-70"]);
+    expect(windowModelRows(rows.slice(0, 8)).map((row) => row.id)).toHaveLength(8);
   });
 });

@@ -395,6 +395,13 @@ function hostsFor(env: Record<string, string | undefined>): LocalHost[] {
   return LOCAL_HOSTS.map((host) => host.id === "ollama" || host.id === "local_ollama" ? { ...host, baseUrl: ollama } : host);
 }
 
+const INJECT_REUSE_MS = 5_000;
+let injectProbe: { at: number; key: string; found: Promise<InjectedModel[]> } | null = null;
+
+export function forgetLocalInjectProbe(): void {
+  injectProbe = null;
+}
+
 export async function probeLocalInjects(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
@@ -409,6 +416,20 @@ export async function probeLocalInjects(
     seenHosts.add(key);
     return true;
   });
+  const key = `${platform}\0${hosts.map((host) => host.baseUrl).join("\0")}`;
+  if (fetchImpl === fetch && injectProbe && injectProbe.key === key && Date.now() - injectProbe.at < INJECT_REUSE_MS) {
+    return injectProbe.found;
+  }
+  const found = readLocalInjects(hosts, env, fetchImpl);
+  if (fetchImpl === fetch) injectProbe = { at: Date.now(), key, found };
+  return found;
+}
+
+async function readLocalInjects(
+  hosts: LocalHost[],
+  env: Record<string, string | undefined>,
+  fetchImpl: typeof fetch,
+): Promise<InjectedModel[]> {
   const found: InjectedModel[] = [];
   const pages = await Promise.all(
     hosts.map(async (host) => {

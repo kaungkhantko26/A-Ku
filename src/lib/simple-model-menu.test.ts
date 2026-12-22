@@ -392,6 +392,22 @@ describe("the Simple model menu", () => {
     expect(found.results).toBe(1);
     expect(menu([claude(), codex, many], { query: "zzz" })).toMatchObject({ groups: [], results: 0 });
   });
+
+  it("mounts only a window of a long expanded list, and a search still counts a model past that window", () => {
+    const long = engine("ollama", "openai-compat", "Ollama", "custom",
+      Array.from({ length: 80 }, (_, index) => ({ id: `local-${index}`, label: `local-${index}`, custom: true as const })),
+      { serverKind: "ollama" });
+    const selection: ModelSelection = { instanceId: "ollama", model: "local-0" };
+    const opened = menu([long], { selection, bot: { name: "Pepper", selection }, expanded: new Set(["ollama"]), paged: true });
+    expect(rows(opened).length).toBeLessThanOrEqual(40);
+    expect(rows(opened).some((label) => label.includes("local-79"))).toBe(false);
+    const found = menu([long], { selection, bot: { name: "Pepper", selection }, query: "local-79", paged: true });
+    expect(rows(found).some((label) => label.includes("local-79"))).toBe(true);
+    expect(found.results).toBe(1);
+    const broad = menu([long], { selection, bot: { name: "Pepper", selection }, query: "local-", paged: true });
+    expect(rows(broad).length).toBeLessThanOrEqual(40);
+    expect(broad.results).toBe(80);
+  });
 });
 
 describe("the paged menu's AI page and Model page", () => {

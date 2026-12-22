@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, Loader2, RefreshCw } from "lucide-react";
 import { currentTaskBot, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store"; import { sameFields, sameIds, useStoreActions, useStoreDispatch, useStoreSelector } from "@/state/store-select"; import type { ChatAlone } from "@/lib/chat-alone";
 import { offeredEffortLevels, type EffortLevel } from "../../shared/wire";
-import { filterCustomModels, partitionCustomModels } from "@/lib/custom-models";
+import { filterCustomModels, partitionCustomModels, windowModelRows } from "@/lib/custom-models";
 import { favoritesFirst, splitFavorites, suggestedWithFavorites, useFavoriteModels } from "@/lib/favorite-models";
 import { configuredModelInstances, engineDisplayName, hidesSignInForOwn, isClaudeAccount, isCustomOnly, isGlmInstance, modelsAwaitEngine, pickerModelInstances, SIGN_IN_FAMILY_LABEL, signInFamily, usedInstanceIds } from "@/lib/engine-rail";
 import { modelName, simpleModelMenu, variantSuffix, type ModelOption } from "@/lib/simple-model-menu";
@@ -512,9 +512,9 @@ export function ModelPicker({
   const compactOfficial = railInstance
     ? suggestedWithFavorites(official, modelInstanceId, railInstance.models.default, currentModel, COMPACT_MODEL_COUNT, starred)
     : [];
-  const shownOfficial = query
+  const shownOfficial = windowModelRows(query
     ? favoritesFirst(filteredOfficial, modelInstanceId, starred)
-    : showAll ? favoritesFirst(official, modelInstanceId, starred) : compactOfficial;
+    : showAll ? favoritesFirst(official, modelInstanceId, starred) : compactOfficial, currentModel);
   const filteredCustom = filterCustomModels(custom, query);
   const { favorites: customFavorites, rest: customUnstarred } = splitFavorites(filteredCustom, modelInstanceId, starred);
   const { pinned, rest } = partitionCustomModels(customUnstarred);
@@ -834,7 +834,7 @@ export function ModelPicker({
                         {pinned.length > 0 && <div className={MENU_LABEL}>{t("model.loadedNow")}</div>}
                         {pinned.map(renderRow)}
                         {pinned.length > 0 && rest.length > 0 && <div role="separator" className={MENU_SEPARATOR} />}
-                        {rest.map(renderRow)}
+                        {windowModelRows(rest, selection.instanceId === railInstance.instanceId ? selection.model : undefined).map(renderRow)}
                         {custom.length === 0 && (lookingForLocal ? lookingForLocalStatus : (
                           <div className="px-3 py-6 text-center">
                             <div className="text-[13px] leading-[18px] text-ink">{t("model.noLocal")}</div>
