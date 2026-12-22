@@ -1,4 +1,5 @@
 import { freeFallback, rankAis } from "../shared/ai-ranking.ts";
+import { localEngineForInject } from "../shared/local-llm.ts";
 import { offeredEffortLevels } from "../shared/wire.ts";
 import type { EffortLevel, EngineAccess, InstanceConfigMap, ModelCatalog, ModelSelection, ProviderSnapshot } from "./contracts.ts";
 
@@ -10,6 +11,10 @@ export interface SelectableInstance {
   capabilities?: { effortLevels?: readonly EffortLevel[]; modelVariants?: boolean };
   access?: EngineAccess;
   enabled?: boolean;
+  displayName?: string;
+  serverKind?: string;
+  url?: string;
+  placeholderKey?: boolean;
 }
 
 export interface DefaultSelectionContext {
@@ -65,20 +70,22 @@ export function selectDefaultModelSelection(
   context: DefaultSelectionContext = {},
 ): ModelSelection {
   if (preferred && (preferred.instanceId || preferred.model)) {
-    const instance = instances.find((candidate) => candidate.instanceId === preferred.instanceId);
+    const remapped = localEngineForInject(instances, preferred);
+    const chosen = remapped ? { ...preferred, ...remapped } : preferred;
+    const instance = instances.find((candidate) => candidate.instanceId === chosen.instanceId);
     if (
       instance?.snapshot.state !== "available" ||
       instance.enabled === false ||
       signedOut(instance) ||
-      !preferred.model.trim() ||
+      !chosen.model.trim() ||
       // A disallowed saved engine is unusable like an unavailable one: setup, never another provider.
       context.refusal?.(instance) !== undefined ||
-      (preferred.variant !== undefined && !instance.capabilities?.modelVariants) ||
-      !(instance.models.default === preferred.model || instance.models.options.some((model) => model.id === preferred.model))
+      (chosen.variant !== undefined && !instance.capabilities?.modelVariants) ||
+      !(instance.models.default === chosen.model || instance.models.options.some((model) => model.id === chosen.model))
     ) {
       return { instanceId: "", model: "" };
     }
-    const selection = { ...preferred };
+    const selection = { ...chosen };
     // A saved effort can outlive driver or per-model support: keep the model, let the provider use its default effort.
     if (selection.effort && !offeredEffortLevels(instance, selection.model).includes(selection.effort)) delete selection.effort;
     return selection;

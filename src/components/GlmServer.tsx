@@ -15,7 +15,7 @@ export function useAddServer() {
   const { dispatch, refreshInstances } = useStoreActions();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const add = (body: { displayName: string; url: string; key: string; catalog?: string }, onAdded?: (id: string) => void): Promise<boolean> => {
+  const add = (body: { displayName: string; url: string; key: string; catalog?: string; models?: string[]; local?: boolean }, onAdded?: (id: string) => void): Promise<boolean> => {
     setBusy(true);
     setError(null);
     return api("/api/instances/openai-compat", { method: "POST", body: JSON.stringify(body) }).then(

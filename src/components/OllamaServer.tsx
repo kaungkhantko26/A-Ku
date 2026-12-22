@@ -18,7 +18,7 @@ export const ollamaBaseUrl = (origin: string) => `${origin.replace(/\/+$/, "")}/
 const sameBase = (a: string | undefined, b: string) => a?.trim().replace(/\/+$/, "") === b;
 
 /** Finds Ollama on this computer, or at an address someone enters, and adds it in one click: no key, no URL to type. */
-export function OllamaServer({ visible }: { visible: boolean }) {
+export function OllamaServer({ visible, onAdded }: { visible: boolean; onAdded?: (id: string) => void }) {
   const state = useStoreSelector((s) => ({ instances: s.instances, compatUrl: s.config?.openaiCompat?.url }), sameFields);
   const dispatch = useStoreDispatch();
   const { refreshInstances, refreshModels } = useStoreActions();
@@ -76,6 +76,7 @@ export function OllamaServer({ visible }: { visible: boolean }) {
         keySaved("custom_endpoint", "settings", "unverified");
         if (Array.isArray(created.instances)) dispatch({ type: "instances", instances: created.instances as InstanceInfo[] });
         else await refreshInstances({ reportErrors: true });
+        if (typeof (created as { instanceId?: unknown }).instanceId === "string") onAdded?.((created as { instanceId: string }).instanceId);
       },
       (cause: unknown) => {
         keySaved("custom_endpoint", "settings", "error");

@@ -82,7 +82,7 @@ export function freeToolsFirst(options: readonly Option[], freeTools: readonly s
 /** Before OpenRouter's catalog arrives, a free-tier key already defaults to the first preferred free model. */
 export function freeFallbackCatalog(seeded: ModelCatalog): ModelCatalog {
   const id = FREE_MODEL_PREFERENCE[0]!;
-  return { default: id, options: [{ id, label: freeLabel(id, { id }), custom: true }, ...seeded.options] };
+  return { default: id, options: [{ id, label: freeLabel(id, { id }) }, ...seeded.options] };
 }
 
 const tiers = new Map<string, Promise<boolean | null>>();

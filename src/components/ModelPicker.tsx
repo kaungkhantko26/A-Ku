@@ -1,5 +1,7 @@
 import { GlmServer, GLM_SETUP_ID } from "./GlmServer";
-import { modelLabel, modelProvider } from "@/lib/model-label";
+import { LocalLlmSetup } from "./LocalLlmSetup";
+import { LOCAL_LLM_SETUP_ID, isLocalLlmInstance } from "../../shared/local-llm";
+import { pickerOpenInstance, pickerPickTarget } from "@/lib/model-picker-open"; import { modelLabel, modelProvider } from "@/lib/model-label";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, Loader2, RefreshCw } from "lucide-react";
@@ -313,7 +315,8 @@ export function ModelPicker({
   const claudeRailInstance = claudeAccounts.find((instance) => instance.instanceId === lastClaudeIdRef.current)
     ?? claudeAccounts.find((instance) => instance.instanceId === selection.instanceId) ?? claudeAccounts[0];
   const glmSetup = railId === GLM_SETUP_ID;
-  const railInstance = glmSetup ? undefined : pickerInstances.find((instance) => instance.instanceId === (railId ?? selection.instanceId)) ?? pickerInstances[0];
+  const localLlmSetup = railId === LOCAL_LLM_SETUP_ID;
+  const railInstance = glmSetup || localLlmSetup ? undefined : pickerInstances.find((instance) => instance.instanceId === (railId ?? pickerOpenInstance(instances, pickerInstances, selection)?.instanceId)) ?? pickerInstances[0];
   const displayedInstanceId = railInstance?.instanceId;
   // A plan account discovers its allowed models only after sign-in: an empty catalog must still lead to cloud sign-in,
   // never local models.
@@ -421,7 +424,7 @@ export function ModelPicker({
     if (locked) return;
     if (active && isClaudeAccount(active)) lastClaudeIdRef.current = active.instanceId;
     if (active && signInFamily(active) === "openai") lastOpenaiIdRef.current = active.instanceId;
-    const initial = pickerInstances.find((instance) => instance.instanceId === selection.instanceId) ?? pickerInstances[0];
+    const initial = pickerOpenInstance(instances, pickerInstances, selection);
     setRailId(initial?.instanceId ?? null);
     setFullView(false);
     setPage("main");
@@ -473,6 +476,7 @@ export function ModelPicker({
 
   const pick = (instance: InstanceInfo, model: string) => {
     if (bot.busy || instance.policy) return;
+    ({ instance, model } = pickerPickTarget(instances, instance, model));
     const nextSelection = modelSelectionForPick(selection, instance, model);
     const updateBotDefault = !threadId || setsDefault;
     const targets = [currentTaskBot(profile, threadId ?? bot.threadId), ...(updateBotDefault ? [profile] : [])];
@@ -530,6 +534,8 @@ export function ModelPicker({
   );
   const canSetUpGlm = advanced && !remote && ownerOrAdmin === true && !state.instances.some(isGlmInstance) && (state.instances.length === 0 || state.instances.some((instance) => !instance.readOnly));
   const setUpGlm = () => { setRailId(GLM_SETUP_ID); setFullView(true); };
+  const canSetUpLocalLlm = advanced && !remote && ownerOrAdmin === true && !state.instances.some(isLocalLlmInstance);
+  const setUpLocalLlm = () => { setRailId(LOCAL_LLM_SETUP_ID); setFullView(true); };
   const levels = offeredEffortLevels(active, selection.model);
   const writeEffort = (effort: EffortLevel | undefined) => {
     const { effort: _effort, ...model } = selection;
@@ -686,11 +692,11 @@ export function ModelPicker({
         <FollowBotModelRow name={profile.name} model={botModelName} follows={follows} onPick={pickBotModel} />
       )}
       <div className="flex min-h-0 min-w-0 flex-1">
-        {(pickerInstances.length > 0 || canSetUpGlm) && <ModelEngineRail instances={pickerInstances} selectedInstance={railInstance} claudeInstance={claudeRailInstance} openaiInstance={openaiRailInstance} onSelect={selectRail}
-          onAddApiKeys={remote ? undefined : openApiKeys} glmSetup={glmSetup} onSetUpGlm={canSetUpGlm ? setUpGlm : undefined} />}
+        {(pickerInstances.length > 0 || canSetUpGlm || canSetUpLocalLlm) && <ModelEngineRail instances={pickerInstances} selectedInstance={railInstance} claudeInstance={claudeRailInstance} openaiInstance={openaiRailInstance} onSelect={selectRail}
+          onAddApiKeys={remote ? undefined : openApiKeys} glmSetup={glmSetup} onSetUpGlm={canSetUpGlm ? setUpGlm : undefined} localLlmSetup={localLlmSetup} onSetUpLocalLlm={canSetUpLocalLlm ? setUpLocalLlm : undefined} />}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-          {glmSetup && canSetUpGlm ? <GlmServer onAdded={(id) => { setRailId(id); setPane("main"); resetList(); }} /> : railInstance ? (
+          {glmSetup && canSetUpGlm ? <GlmServer onAdded={(id) => { setRailId(id); setPane("main"); resetList(); }} /> : localLlmSetup && canSetUpLocalLlm ? <LocalLlmSetup onAdded={(id) => { setRailId(id); setPane("custom"); resetList(); }} /> : railInstance ? (
             <>
               <div className="shrink-0 px-3.5 pb-2 pt-3">
                 <div className="flex items-center justify-between gap-3">

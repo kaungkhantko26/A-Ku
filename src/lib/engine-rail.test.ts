@@ -17,6 +17,16 @@ describe("splitEngineRail", () => {
     expect(custom.map((row) => row.instanceId)).toEqual(["hermes", "qwen"]);
   });
 
+  it("puts Ollama and a loopback Local LLM under Local even when the saved access is api", () => {
+    const { api, custom } = splitEngineRail([
+      { access: "api", instanceId: "openrouter", driverKind: "openai-compat", url: "https://openrouter.ai/api/v1" },
+      { access: "api", instanceId: "openai-compat-ollama", driverKind: "openai-compat", serverKind: "ollama", displayName: "Ollama" },
+      { access: "api", instanceId: "openai-compat-lm", driverKind: "openai-compat", url: "http://127.0.0.1:1234/v1" },
+    ]);
+    expect(api.map((row) => row.instanceId)).toEqual(["openrouter"]);
+    expect(custom.map((row) => row.instanceId)).toEqual(["openai-compat-ollama", "openai-compat-lm"]);
+  });
+
   it("hides the second group when nothing is custom-only", () => {
     const rows = [{ instanceId: "claude" }];
     expect(splitEngineRail(rows).custom).toEqual([]);
@@ -45,6 +55,14 @@ describe("configuredModelInstances", () => {
 
     expect(configuredModelInstances([unavailable, empty, ready, unavailableLocal, emptyLocal])).toEqual([ready]);
     expect(configuredModelInstances([unavailable, empty, ready, unavailableLocal, emptyLocal], "codex")).toEqual([ready]);
+  });
+
+  it("keeps OpenRouter and Local LLM in the picker while they still need setup", () => {
+    const openrouter = instance({ instanceId: "openrouter", driverKind: "openai-compat", displayName: "OpenRouter", access: "api",
+      snapshot: { state: "unavailable", reason: "No API key" }, models: { default: "", options: [] } });
+    const ollama = instance({ instanceId: "openai-compat-ollama", driverKind: "openai-compat", displayName: "Ollama", access: "custom",
+      serverKind: "ollama", snapshot: { state: "unavailable", reason: "Ollama is not running" }, models: { default: "", options: [] } });
+    expect(configuredModelInstances([openrouter, ollama]).map((engine) => engine.instanceId)).toEqual(["openrouter", "openai-compat-ollama"]);
   });
 
   it.each([true, false, undefined])("keeps cloud and custom models when authentication is %s", (authenticated) => {

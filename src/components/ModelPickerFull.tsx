@@ -2,6 +2,7 @@ import { Check, KeyRound, Plus, Search } from "lucide-react";
 import { FavoriteStar } from "./FavoriteStar";
 import type { InstanceInfo } from "@/state/store";
 import { engineDisplayName, isClaudeAccount, SIGN_IN_FAMILY_LABEL, signInFamily, splitEngineRail, type SignInFamily } from "@/lib/engine-rail";
+import { isLocalLlmInstance } from "../../shared/local-llm";
 import { modelOptionLabel } from "@/lib/model-label";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -139,7 +140,7 @@ export function railProviders(instances: InstanceInfo[], selectedInstance: Insta
 
 const RAIL_LABEL = "pb-0.5 text-center text-[11px] leading-[14px] text-ink-tertiary";
 
-export function ModelEngineRail({ instances, selectedInstance, claudeInstance, openaiInstance, onSelect, onAddApiKeys, onSetUpGlm, glmSetup }: {
+export function ModelEngineRail({ instances, selectedInstance, claudeInstance, openaiInstance, onSelect, onAddApiKeys, onSetUpGlm, glmSetup, onSetUpLocalLlm, localLlmSetup }: {
   instances: InstanceInfo[];
   selectedInstance?: InstanceInfo;
   claudeInstance?: InstanceInfo;
@@ -148,6 +149,8 @@ export function ModelEngineRail({ instances, selectedInstance, claudeInstance, o
   onAddApiKeys?: () => void;
   onSetUpGlm?: () => void;
   glmSetup?: boolean;
+  onSetUpLocalLlm?: () => void;
+  localLlmSetup?: boolean;
 }) {
   const { subscription, api, custom: local } = railProviders(instances, selectedInstance, claudeInstance, openaiInstance);
   const railButton = ({ instance, target, selected, label }: RailProvider) => {
@@ -168,7 +171,7 @@ export function ModelEngineRail({ instances, selectedInstance, claudeInstance, o
         )}
       >
         <InstanceProviderMark instance={target} size={18} subtle={!selected} />
-        {target.access === "api" && (
+        {target.access === "api" && !isLocalLlmInstance(target) && (
           <span data-rail-key-badge className="absolute bottom-0 left-0 flex size-3.5 items-center justify-center rounded-full bg-menu text-ink-secondary">
             <KeyRound size={9} aria-hidden="true" />
           </span>
@@ -202,8 +205,15 @@ export function ModelEngineRail({ instances, selectedInstance, claudeInstance, o
           <Plus size={16} aria-hidden="true" />
         </button>
       )}
-      {local.length > 0 && <div className={cn(RAIL_LABEL, "pt-2")}>{t("model.rail.local")}</div>}
+      {(local.length > 0 || onSetUpLocalLlm) && <div className={cn(RAIL_LABEL, "pt-2")}>{t("model.rail.local")}</div>}
       {local.map(railButton)}
+      {onSetUpLocalLlm && (
+        <button type="button" data-model-local-llm-setup onClick={onSetUpLocalLlm} aria-pressed={localLlmSetup}
+          aria-label={t("model.rail.local")} title={t("model.rail.local")}
+          className={cn("flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-ink/20 text-ink-tertiary hover:bg-ink/[0.06] hover:text-ink", localLlmSetup && "bg-ink/[0.08] text-ink")}>
+          <Plus size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

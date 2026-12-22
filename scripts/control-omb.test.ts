@@ -70,6 +70,15 @@ describe("the fixture's Ollama stand-in", () => {
   });
 });
 
+describe("the fixture's OpenRouter stand-in", () => {
+  it("lets only a loopback OpenRouter address cross, so a fixture never sends a key to the real OpenRouter", () => {
+    expect(childEnv({ OMB_OPENROUTER_URL: "http://127.0.0.1:4101/api/v1" }).OMB_OPENROUTER_URL).toBe("http://127.0.0.1:4101/api/v1");
+    for (const url of ["https://openrouter.ai/api/v1", "http://localhost:4101/api/v1", "http://192.168.1.20:4101/api/v1", ""]) {
+      expect(childEnv({ OMB_OPENROUTER_URL: url }), url).not.toHaveProperty("OMB_OPENROUTER_URL");
+    }
+  });
+});
+
 describe("the fixture's Live call environment", () => {
   it("passes a loopback fake GPT-Live and its key through", () => {
     expect(childEnv({ OMB_OPENAI_LIVE_URL: " http://127.0.0.1:4100 ", OMB_OPENAI_LIVE_KEY: "sk-fake" }))

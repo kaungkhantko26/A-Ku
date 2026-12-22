@@ -4,6 +4,7 @@ import type { Routine } from "@/lib/routines";
 import type { DepartmentMetaSnapshot } from "../../shared/wire";
 import { otherSignInOfSameSubscription } from "../../shared/limit-backup";
 import { isGlmOrigin } from "../../shared/glm-provider";
+import { isLocalLlmInstance, isOpenRouterInstance } from "../../shared/local-llm";
 import { recoveryCapabilityProblem } from "../../shared/recovery-compatibility";
 import { t } from "@/lib/i18n";
 
@@ -16,6 +17,8 @@ export function isGlmInstance(instance?: InstanceInfo): boolean {
 export function configuredModelInstances(instances: readonly InstanceInfo[], selectedInstanceId?: string): InstanceInfo[] {
   return instances.filter((instance) =>
     instance.instanceId === selectedInstanceId
+      || isOpenRouterInstance(instance)
+      || isLocalLlmInstance(instance)
       || (instance.snapshot.state === "available" && (instance.models.options.length > 0 || instance.snapshot.chatgptPlan === true
         || (isGlmInstance(instance) && instance.snapshot.authenticated === true))));
 }
@@ -38,6 +41,8 @@ function keptWithoutCustomModels(instance: InstanceInfo, selectedInstanceId: str
     || instance.policy !== undefined
     || instance.snapshot.authenticated !== false
     || isCustomOnly(instance)
+    || isLocalLlmInstance(instance)
+    || isOpenRouterInstance(instance)
     || used.has(instance.instanceId);
 }
 
@@ -120,7 +125,7 @@ export function splitEngineRail<T>(instances: readonly T[]): {
   const custom: T[] = [];
   for (const instance of instances) {
     const access = (instance as { access?: InstanceInfo["access"] }).access;
-    if (access === "custom") custom.push(instance);
+    if (access === "custom" || isLocalLlmInstance(instance as InstanceInfo)) custom.push(instance);
     else if (access === "api") api.push(instance);
     else subscription.push(instance);
   }

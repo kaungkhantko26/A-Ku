@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { InstanceConfig, InstanceConfigMap } from "./contracts.ts";
 import { customHeadersPatchSchema, decodeCustomHeaders, stripSensitiveCustomHeaders, summarizeCustomHeaders } from "./drivers/openai-compat-headers.ts";
 import { isOllamaServer, OLLAMA_PLACEHOLDER_KEY, probeOllama } from "./drivers/ollama.ts";
+import { isLocalNetworkUrl } from "../shared/local-llm.ts";
 
 export { summarizeCustomHeaders };
 
@@ -59,9 +60,10 @@ export function addEndpoint(instances: InstanceConfigMap, body: AddEndpoint): { 
   const instanceId = `${ADDED_ENDPOINT_PREFIX}${randomUUID()}`;
   const models = [...new Set(body.models ?? [])];
   const customHeaders = body.customHeaders !== undefined ? decodeCustomHeaders(body.customHeaders) : undefined;
+  const local = body.local === true || body.catalog === "ollama" || body.catalog === "lmstudio" || isLocalNetworkUrl(url);
   instances[instanceId] = {
-    driver: "openai-compat", displayName: body.displayName, access: "api",
-    config: { key: body.key, url, ...(models.length ? { managedModels: models } : {}), ...(body.catalog ? { catalog: body.catalog } : {}), ...(body.local === true ? { local: true } : {}), ...(customHeaders ? { customHeaders } : {}) },
+    driver: "openai-compat", displayName: body.displayName, access: local ? "custom" : "api",
+    config: { key: body.key, url, ...(models.length ? { managedModels: models } : {}), ...(body.catalog ? { catalog: body.catalog } : {}), ...(body.local === true || local ? { local: true } : {}), ...(customHeaders ? { customHeaders } : {}) },
   };
   return { instanceId };
 }
@@ -167,10 +169,10 @@ export function withEndpointUrls(described: unknown, configs: InstanceConfigMap)
     const entry = instance.instanceId ? configs[instance.instanceId] : undefined;
     if (!entry) return instance;
     const compat = openAiCompatSummaryFields(entry);
+    const url = entry.driver === "openai-compat" ? endpointDisplayUrl(entry.config) : undefined;
     if (!isAddedEndpoint(instance.instanceId!, entry)) {
-      return Object.keys(compat).length ? { ...instance, ...compat } : instance;
+      return url || Object.keys(compat).length ? { ...instance, ...compat, ...(url ? { url } : {}) } : instance;
     }
-    const url = endpointDisplayUrl(entry.config);
     const managedModels = (entry.config as { managedModels?: unknown } | undefined)?.managedModels;
     const placeholderKey = (entry.config as { key?: unknown } | undefined)?.key === OLLAMA_PLACEHOLDER_KEY;
     return { ...instance, ...compat, ...(url ? { url } : {}), ...(Array.isArray(managedModels) ? { managedModels } : {}), ...(placeholderKey ? { placeholderKey } : {}) };

@@ -70,6 +70,7 @@ describe("adopting a local Ollama", () => {
       find: async () => ({ state: "no-models", url: origin, models: [] }),
     });
     expect(id).toMatch(/^openai-compat-/);
+    expect(cfg.instances![id!].access).toBe("custom");
     expect((cfg.instances![id!].config as { catalog?: string; url?: string })).toMatchObject({ catalog: "ollama", url: `${origin}/v1` });
   });
 });
