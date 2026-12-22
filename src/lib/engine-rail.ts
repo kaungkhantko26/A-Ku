@@ -99,17 +99,18 @@ export function modelsAwaitEngine(instance: Pick<InstanceInfo, "modelsUnconfirme
     && instance.snapshot.authenticated !== false;
 }
 
-export type SignInFamily = "claude" | "openai";
+export type SignInFamily = "claude" | "openai" | "chatgpt";
 
 export function signInFamily(instance: { driverKind: string; access?: InstanceInfo["access"] } | undefined): SignInFamily | undefined {
   if (!instance || instance.access === "api") return undefined;
   // A custom Anthropic-compatible endpoint or Bedrock is its own provider, not another Claude sign-in.
   if (instance.driverKind === "claudeAgent") return instance.access === "custom" ? undefined : "claude";
   if (instance.driverKind === "codex") return "openai";
+  if (instance.driverKind === "chatgptChat") return "chatgpt";
   return undefined;
 }
 
-export const SIGN_IN_FAMILY_LABEL: Record<SignInFamily, string> = { claude: "Claude", openai: "OpenAI" };
+export const SIGN_IN_FAMILY_LABEL: Record<SignInFamily, string> = { claude: "Claude", openai: "Codex Agent", chatgpt: "ChatGPT Chat" };
 
 export function isClaudeAccount(instance: { driverKind: string; access?: InstanceInfo["access"] } | undefined): boolean {
   return signInFamily(instance) === "claude";

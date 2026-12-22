@@ -1,3 +1,4 @@
+import { AkuSidebar } from "./AkuSidebar";
 import { groupDisplayName } from "@/lib/group-name";
 import { OrganizationIdentity } from "./OrganizationIdentity";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
@@ -906,7 +907,7 @@ export const BotListItem = memo(function BotListItem(props: BotRowProps) {
   );
 }, sameBotRowProps);
 
-export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = false, besidePanel = false }: {
+const FullSidebar = memo(function FullSidebar({ open, onClose, collapseToIcons = false, besidePanel = false }: {
   open: boolean;
   onClose: () => void;
   collapseToIcons?: boolean; besidePanel?: boolean;
@@ -1598,4 +1599,12 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
         )}
     </aside>
   );
+});
+
+
+export const Sidebar = memo(function Sidebar(props: { open: boolean; onClose: () => void; collapseToIcons?: boolean; besidePanel?: boolean }) {
+  const team = useStoreSelector(state => Boolean(state.config?.team));
+  const phone = useMediaQuery(PHONE_LAYOUT, false);
+  const personal = !team && !phone && typeof window !== "undefined" && Boolean(window.ogb) && !window.ogb?.remoteClient?.active;
+  return personal ? <AkuSidebar open={props.open} onClose={props.onClose} /> : <FullSidebar {...props} />;
 });

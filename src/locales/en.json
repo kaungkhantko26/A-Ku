@@ -14739,5 +14739,10 @@
   "akuMcp.copy": "Copy configuration",
   "akuMcp.config": "A Ku MCP configuration",
   "akuMcp.where": "In Claude Desktop or Cursor, add this mcpServers entry to your MCP settings. It lets that app use your A Ku tools locally. This is not a public URL. Copy the configuration again if you move A Ku to another folder.",
-  "akuMcp.failed": "Could not load the local MCP configuration. Restart A Ku and try again."
+  "akuMcp.failed": "Could not load the local MCP configuration. Restart A Ku and try again.",
+  "chatMode.group": "Choose chat or agent",
+  "chatMode.agent": "Codex Agent",
+  "chatMode.chat": "ChatGPT Chat",
+  "chatMode.agentHint": "Files, commands and tools",
+  "chatMode.chatHint": "Conversation only · no actions"
 }

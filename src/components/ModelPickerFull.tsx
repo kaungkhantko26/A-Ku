@@ -119,8 +119,9 @@ export function railProviders(instances: InstanceInfo[], selectedInstance: Insta
     claude: instances.find((instance) => isClaudeAccount(instance) && instance.claudeAccount?.isDefault)
       ?? instances.find(isClaudeAccount),
     openai: instances.find((instance) => signInFamily(instance) === "openai"),
+    chatgpt: instances.find((instance) => signInFamily(instance) === "chatgpt"),
   };
-  const opensOn: Record<SignInFamily, InstanceInfo | undefined> = { claude: claudeInstance, openai: openaiInstance };
+  const opensOn: Record<SignInFamily, InstanceInfo | undefined> = { claude: claudeInstance, openai: openaiInstance, chatgpt: firstOf.chatgpt };
   const providers = instances.filter((instance) => {
     const family = signInFamily(instance);
     return !family || instance === firstOf[family];

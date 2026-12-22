@@ -183,7 +183,7 @@ export function firstAis<Instance extends FirstAi>(
   const own = instances.filter((instance) => !instance.readOnly && instance.access !== "api" && instance.access !== "custom"
     && !instance.snapshot?.authenticationUnavailableReason);
   return FIRST_AIS.flatMap(([kind, driverKind]) => {
-    const group = own.filter((instance) => instance.driverKind === driverKind);
+    const group = own.filter((instance) => instance.driverKind === driverKind || kind === "chatgpt" && instance.driverKind === "chatgptChat");
     const instance = group.find(ready) ?? group.find((candidate) => candidate.authentication?.method === "browser-pkce") ?? group[0];
     return instance ? [{ kind, instance }] : [];
   });

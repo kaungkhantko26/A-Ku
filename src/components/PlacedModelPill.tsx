@@ -14,7 +14,7 @@ import { approvalModeFor, modelSwitchNeedsAsk } from "../../shared/approval-mode
 import { offeredEffortLevels, type EffortLevel } from "../../shared/wire";
 import { cn } from "@/lib/cn";
 import { filterCustomModels, windowModelRows } from "@/lib/custom-models";
-import { engineDisplayName, isClaudeAccount, SIGN_IN_FAMILY_LABEL, signInFamily } from "@/lib/engine-rail";
+import { engineDisplayName, isClaudeAccount, SIGN_IN_FAMILY_LABEL, signInFamily, type SignInFamily } from "@/lib/engine-rail";
 import { favoritesFirst, suggestedWithFavorites, useFavoriteModels } from "@/lib/favorite-models";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -178,8 +178,8 @@ function PlacedModelPicker({ bot, where, engines, quiet }: { bot: Bot; where: Wh
 
   // Advanced mode's menu: the place's engines down the side, one engine's models beside them, as for any bot.
   const rail = engines.find((engine) => engine.instanceId === (railId ?? selection.instanceId)) ?? engines[0]!;
-  const ofFamily = (family: "claude" | "openai") => engines.filter((engine) => signInFamily(engine) === family);
-  const opensOn = (family: "claude" | "openai") => (signInFamily(rail) === family ? rail : ofFamily(family).find((engine) => engine === active) ?? ofFamily(family)[0]);
+  const ofFamily = (family: SignInFamily) => engines.filter((engine) => signInFamily(engine) === family);
+  const opensOn = (family: SignInFamily) => (signInFamily(rail) === family ? rail : ofFamily(family).find((engine) => engine === active) ?? ofFamily(family)[0]);
   const accounts = signInFamily(rail) ? ofFamily(signInFamily(rail)!) : [];
   const selectRail = (engine: InstanceInfo) => { setRailId(engine.instanceId); setQuery(""); setShowAll(false); };
   const options = modelChoices(rail, rail.models.options);

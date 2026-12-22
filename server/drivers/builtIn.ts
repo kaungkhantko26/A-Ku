@@ -1,3 +1,4 @@
+import { ChatGptChatDriver } from "./chatgpt-chat.ts";
 import type { AnyProviderDriver } from "../contracts.ts";
 import { AntigravityDriver } from "./antigravity.ts";
 import { ClaudeDriver } from "./claude.ts";
@@ -57,6 +58,7 @@ export const BUILT_IN_DRIVERS: readonly AnyProviderDriver[] = [
   OpenAICompatDriver,
   ClaudeDriver,
   CodexDriver,
+  ChatGptChatDriver,
   AntigravityDriver,
   MinimaxDriver,
   MistralDriver,

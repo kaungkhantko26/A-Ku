@@ -286,6 +286,7 @@ describe("signInFamily", () => {
     expect(signInFamily({ driverKind: "claudeAgent", access: "api" })).toBeUndefined();
     expect(isClaudeAccount({ driverKind: "claudeAgent", access: "custom" })).toBe(false);
     expect(signInFamily({ driverKind: "codex" })).toBe("openai");
+    expect(signInFamily({ driverKind: "chatgptChat" })).toBe("chatgpt");
   });
 });
 

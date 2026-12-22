@@ -210,7 +210,7 @@ describe("choosing a model with the keyboard", () => {
     await settle();
     expect(focused()?.getAttribute("data-simple-ai")).toBe("claude");
     expect([...menu()!.querySelectorAll("[data-simple-ai]")].map((row) => [row.textContent, row.getAttribute("aria-pressed"), row.hasAttribute("data-simple-set-up")]))
-      .toEqual([["Claude", "true", false], ["OpenAI", "false", false]]);
+      .toEqual([["Claude", "true", false], ["Codex Agent", "false", false]]);
     expect(menu()!.querySelector("[data-simple-manage]")).not.toBeNull();
     press("Enter");
     await settle();

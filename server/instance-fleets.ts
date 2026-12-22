@@ -35,7 +35,7 @@ export const DEFAULT_FLEET: InstanceConfigMap = {
   devin: { driver: "devinAgent" },
   claude: { driver: "claudeAgent" },
   codex: { driver: "codex" },
-  chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },
+  chatgpt: { driver: "chatgptChat", displayName: "ChatGPT Chat", config: {} },
   antigravity: { driver: "antigravityAgent" },
   opencodeGo: { driver: "opencodeGo" },
   openaiCompat: { driver: "openai-compat" },
@@ -72,7 +72,7 @@ const CUSTOM_ONLY = {
 export const PRODUCT_FLEET_ADDITIONS = {
   grokBuild: { driver: "grokBuild" },
   grok: { driver: "grokAgent" },
-  chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },
+  chatgpt: { driver: "chatgptChat", displayName: "ChatGPT Chat", config: {} },
   githubCopilot: { driver: "copilotAgent" },
   commandCode: { driver: "commandCodeAgent" },
   kiro: { driver: "kiroAgent" },
@@ -100,15 +100,15 @@ const fieldsOf = (config: unknown): Record<string, unknown> =>
  * Codex account's own login. One with its own Codex home, Company billing or a direct API is the person's own setup. */
 export function chatgptPlanLostSignIn(saved: InstanceConfig | undefined): boolean {
   const fields = fieldsOf(saved?.config);
-  return saved?.driver === DEFAULT_FLEET.chatgpt.driver && fields.authMode === undefined && !fields.managed && !fields.endpoint && !saved.environment?.CODEX_HOME;
+  return saved?.driver === "codex" && fields.authMode === undefined && !fields.managed && !fields.endpoint && !saved.environment?.CODEX_HOME;
 }
 
-/** A saved ChatGPT plan keeps the person's name, environment and config, but regains the built-in plan sign-in mode and Codex CLI path it predates. */
-export function withChatGptPlanDefaults(saved: InstanceConfig | undefined, codex: InstanceConfig | undefined): InstanceConfig | undefined {
-  const defaults = DEFAULT_FLEET.chatgpt;
-  if (saved?.driver !== defaults.driver) return saved;
-  const fields = fieldsOf(saved.config);
-  const config: Record<string, unknown> = chatgptPlanLostSignIn(saved) || fields.authMode ? { ...fieldsOf(defaults.config), ...fields } : { ...fields };
-  const cli = (codex?.config as { cli?: unknown } | undefined)?.cli;
-  return { ...defaults, ...saved, config: config.cli || typeof cli !== "string" || !cli ? config : { ...config, cli } };
+/** Migrate the built-in ChatGPT account to tool-free chat without changing native Codex accounts. */
+export function withChatGptPlanDefaults(saved: InstanceConfig | undefined, _codex: InstanceConfig | undefined): InstanceConfig | undefined {
+  const previous = fieldsOf(saved?.config);
+  if (saved?.driver === "codex" && (previous.authMode === "chatgpt-plan" || chatgptPlanLostSignIn(saved))) {
+    return { ...saved, driver: "chatgptChat", displayName: "ChatGPT Chat", config: {} };
+  }
+  if (saved?.driver !== "chatgptChat") return saved;
+  return { ...DEFAULT_FLEET.chatgpt, ...saved, config: {} };
 }

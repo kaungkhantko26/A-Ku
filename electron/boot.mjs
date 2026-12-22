@@ -3,7 +3,6 @@
 import module from "node:module";
 import { app } from "electron";
 
-import { applyMacKeychainPolicy } from "./mac-keychain.mjs";
 import { mainCompileCacheDir, settleCompileCache } from "./main-compile-cache.mjs";
 
 const root = mainCompileCacheDir({ packaged: app.isPackaged, userData: app.getPath("userData"), resourcesPath: process.resourcesPath });
@@ -15,7 +14,6 @@ if (root) {
   }
 }
 
-applyMacKeychainPolicy({ commandLine: app.commandLine, packaged: app.isPackaged });
 
 await import("./main.mjs");
 
