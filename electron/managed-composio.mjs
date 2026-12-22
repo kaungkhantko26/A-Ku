@@ -25,7 +25,7 @@ export function ownComposioKey(credentials, environment = process.env) {
 }
 
 /** An explicit URL wins; otherwise the default, only for a shipped build, so development and tests never register. */
-export function managedComposioBrokerUrl(configured, shipped) {
+export function managedComposioBrokerUrl(configured, _shipped) {
   if (managedComposioBrokerOff()) return "";
   const explicit = typeof configured === "string" ? configured.trim() : "";
   return normalizeManagedComposioBrokerUrl(explicit);
