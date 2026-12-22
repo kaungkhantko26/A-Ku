@@ -209,7 +209,7 @@ export function ModelEngineRail({ instances, selectedInstance, claudeInstance, o
       {local.map(railButton)}
       {onSetUpLocalLlm && (
         <button type="button" data-model-local-llm-setup onClick={onSetUpLocalLlm} aria-pressed={localLlmSetup}
-          aria-label={t("localLlm.title")} title={t("localLlm.title")}
+          aria-label={t("model.rail.local")} title={t("model.rail.local")}
           className={cn("flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-ink/20 text-ink-tertiary hover:bg-ink/[0.06] hover:text-ink", localLlmSetup && "bg-ink/[0.08] text-ink")}>
           <Plus size={16} aria-hidden="true" />
         </button>

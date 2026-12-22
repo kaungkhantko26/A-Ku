@@ -17,11 +17,11 @@ export function LocalLlmSetup({ onAdded }: { onAdded: (id: string) => void }) {
 
   return (
     <div data-local-llm-setup className="flex flex-col gap-3 px-3 py-3">
-      <h2 className="text-[14px] font-semibold text-ink">{t("localLlm.title")}</h2>
-      <p className="text-[12px] leading-4 text-ink-secondary">{t("localLlm.shared")}</p>
-      <Select value={kind} onChange={(event) => setKind(event.target.value === "compat" ? "compat" : "ollama")} aria-label={t("localLlm.kind")}>
+      <h2 className="text-[14px] font-semibold text-ink">{t("model.rail.local")}</h2>
+      <p className="text-[12px] leading-4 text-ink-secondary">{t("apiInstances.subtitle")}</p>
+      <Select value={kind} onChange={(event) => setKind(event.target.value === "compat" ? "compat" : "ollama")} aria-label={t("model.rail.local")}>
         <option value="ollama">{t("ollama.title")}</option>
-        <option value="compat">{t("localLlm.compat")}</option>
+        <option value="compat">{t("keys.purpose.openaiCompat")}</option>
       </Select>
       {kind === "ollama" ? <OllamaServer visible onAdded={onAdded} /> : (
         <form className="flex flex-col gap-2" onSubmit={(event) => {
@@ -29,7 +29,7 @@ export function LocalLlmSetup({ onAdded }: { onAdded: (id: string) => void }) {
           if (busy || !url.trim()) return;
           const ids = models.split(/[\s,]+/).map((id) => id.trim()).filter(Boolean);
           void add({
-            displayName: t("localLlm.compat"),
+            displayName: t("model.rail.local"),
             url: url.trim(),
             key: key.trim() || PLACEHOLDER_KEY,
             local: true,
@@ -41,7 +41,7 @@ export function LocalLlmSetup({ onAdded }: { onAdded: (id: string) => void }) {
             <input type="url" value={url} onChange={(event) => setUrl(event.target.value)} spellCheck={false} disabled={busy} className={KEY_FIELD} />
           </label>
           <label className="flex flex-col gap-1 text-[13px] text-ink-secondary">
-            {t("localLlm.keyOptional")}
+            {t("apiInstances.key")}
             <input type="password" value={key} onChange={(event) => setKey(event.target.value)} autoComplete="off" disabled={busy} className={KEY_FIELD} />
           </label>
           <label className="flex flex-col gap-1 text-[13px] text-ink-secondary">
