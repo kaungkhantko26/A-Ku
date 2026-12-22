@@ -23,11 +23,13 @@ export interface BotDefaultsRouteDeps {
   hostedModels: boolean;
   cloudTeam: boolean;
   fetchImpl?: typeof fetch;
+  adoptLocalOllama?: () => Promise<void>;
 }
 
 export function createBotDefaultsRoutes(deps: BotDefaultsRouteDeps): RouteHandler {
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     if (method === "GET" && path === "/api/bot-defaults") {
+      if (deps.adoptLocalOllama) await deps.adoptLocalOllama().catch(() => {});
       const defaults = structuredClone(deps.newBotDefaults() ?? newBotDefaultsSchema.parse({}));
       const modelSelection = await suggestedSelection({
         reused: (age) => deps.reusedInstances(age.ms),

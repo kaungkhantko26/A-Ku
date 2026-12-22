@@ -2,16 +2,11 @@ import { createElement, type Dispatch } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { initialState, reducer, StoreProvider, useStore, type Action, type Bot } from "./store";
+import { closeNewBotPanel, newBotPanelOpen, newBotPanelSection, openNewBotPanel } from "./new-bot-panel";
 
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const deferred = () => {
-  let resolve!: (value: Response) => void;
-  const promise = new Promise<Response>((done) => { resolve = done; });
-  return { promise, resolve };
-};
 const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
 
-// Capture the real command handler without mounting live event effects.
 function mount(request: typeof fetch) {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", request);
@@ -21,51 +16,25 @@ function mount(request: typeof fetch) {
   renderToStaticMarkup(createElement(StoreProvider, null, createElement(Capture)));
   return dispatch;
 }
-afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => { closeNewBotPanel(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("New bot", () => {
-  const bot = { id: "created", threadId: "created-main", name: "Scout", messages: [] };
   const defaults = { defaults: { profile: {}, memory: {}, skills: [], routines: [] }, modelSelection: { instanceId: "claude", model: "sonnet" }, suggestedName: "Scout" };
-  const server = (create: () => Promise<Response>) => vi.fn<typeof fetch>(async (input, init) => {
-    const path = String(input);
-    if (path === "/api/bot-defaults") return response(defaults);
-    if (path === "/api/bots" && init?.method === "POST") return create();
-    if (path === "/api/bots/created" && init?.method === "PATCH") return response({ bot });
-    return response({});
-  });
+  const server = () => vi.fn<typeof fetch>(async (input) => String(input) === "/api/bot-defaults" ? response(defaults) : response({}));
   const creates = (request: ReturnType<typeof server>) => request.mock.calls.filter(([path, init]) => path === "/api/bots" && init?.method === "POST").length;
 
-  it("makes one bot from a double click", async () => {
-    const post = deferred();
-    const request = server(() => post.promise);
+  it("opens the create panel instead of making a bot at once", async () => {
+    const request = server();
     const dispatch = mount(request);
-    const onCreated = vi.fn();
-    dispatch({ type: "newBot", onCreated });
-    dispatch({ type: "newBot", onCreated });
-    await vi.waitFor(() => expect(creates(request)).toBe(1));
-    dispatch({ type: "newBot", onCreated });
-    post.resolve(response({ bot }));
-    await vi.waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    dispatch({ type: "newBot" });
+    dispatch({ type: "newBot" });
     await flush();
-    expect(creates(request)).toBe(1);
-  });
-
-  it("lets the next click try again after a failure", async () => {
-    let fail = true;
-    const request = server(async () => {
-      if (fail) { fail = false; throw new Error("offline"); }
-      return response({ bot });
-    });
-    const dispatch = mount(request);
-    const onError = vi.fn();
-    const onCreated = vi.fn();
-    dispatch({ type: "newBot", onError, onCreated });
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("Couldn't make a new bot: offline"));
-    expect(onCreated).not.toHaveBeenCalled();
-    await flush();
-    dispatch({ type: "newBot", onCreated });
-    await vi.waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
-    expect(creates(request)).toBe(2);
+    expect(newBotPanelOpen()).toBe(true);
+    expect(creates(request)).toBe(0);
+    closeNewBotPanel();
+    expect(newBotPanelOpen()).toBe(false);
+    openNewBotPanel("Sales");
+    expect(newBotPanelSection()).toBe("Sales");
   });
 });
 

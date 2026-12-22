@@ -53,7 +53,7 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   bot: Bot;
   overlay?: boolean;
 }) {
-  const state = useStoreSelector((s) => ({ botSettingsExpandAccordion: s.botSettingsExpandAccordion, botSettingsExpandRemembered: s.botSettingsExpandRemembered, botSettingsSection: s.botSettingsSection, routineRuns: s.routineRuns }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ botSettingsExpandAccordion: s.botSettingsExpandAccordion, botSettingsExpandRemembered: s.botSettingsExpandRemembered, botSettingsSection: s.botSettingsSection, routineRuns: s.routineRuns, bots: s.bots }), sameFields), dispatch = useStoreDispatch();
   const section = state.botSettingsSection;
   const derived = useBotSettingsDerived(bot);
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -214,6 +214,7 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   };
 
   if (simpleView && !moreSettings && !placed) return <CompactBotEditor key={bot.id} bot={bot}
+    existingNames={state.bots.map(existing => existing.name)}
     onClose={() => dispatch({ type: "toggleSettings", open: false })}
     onMore={() => setMoreSettings(true)}
     onSave={patch => { derived.patch(patch); dispatch({ type: "toggleSettings", open: false }); }} />;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
+import { closeNewBotPanel, useNewBotPanel } from "@/state/new-bot-panel";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { nextShortcutBot, shortcutBots, shownBotIds } from "@/lib/sidebar-shortcut-order";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -35,7 +36,7 @@ import { anySidePanel, botPanelFloats, panelsMovingSidebar, sidebarFoldsForPanel
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import {
   ActivityPanel, AnnouncementsPage, BotSettingsDialog, CloudAddDialog, ComputerPanel, FilesView, InboxPanel, InspectorPanel, KeyboardShortcutsModal, LocalVmWorkspace,
-  PluginsPanel, preloadScreens, PublishedAppsPage, RemoteAgentSettingsPanel, SkillBurgersPage, SkillsFinderPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage,
+  NewBotDialog, PluginsPanel, preloadScreens, PublishedAppsPage, RemoteAgentSettingsPanel, SkillBurgersPage, SkillsFinderPage, RemoteDesktopPanel, RoomPanel, SettingsModal, TeamFilesPage, TeamMapPage, TriggersPage,
 } from "@/components/lazy-screens";
 import {
   CloudEngineSignIn, CloudIntent, CloudWelcome, ForkPanel, GroupView, MemberApps, NoEngines, RoomFeedView, TeamWelcome, WebPanelPage,
@@ -143,6 +144,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     appSettingsOpen: s.appSettingsOpen,
     notice: s.notice,
   }), sameFields);
+  const { open: newBotOpen, section: newBotSection } = useNewBotPanel();
   useRecordViewHistory({ activeView, selectedId, bots, groups, webPanelId, newChat, forkPanel, config }, dispatch);
   useTeamChats(config);
   const needsYou = needsYouVersion(bots, groups, notifications);
@@ -603,6 +605,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {notificationTray && !framed && <NotificationRail />}
       </div>
       </div>
+      {newBotOpen && <NewBotDialog section={newBotSection} onClose={closeNewBotPanel} />}
       {appSettingsOpen && <SettingsModal />}
       {cloudAddOpened.current && <CloudAddDialog />}
       <CloudHowTo />

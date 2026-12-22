@@ -9,7 +9,7 @@ import { recordEvents } from "../testing/events.ts";
 import { instanceLook } from "../provider-icon.ts";
 import { forgetServedModels } from "./ollama-context.ts";
 import {
-  answeredAsOllama, findOllama, forgetOllamaAnswers, isOllamaServer, ollamaOrigin, ollamaTags, ollamaUnavailable,
+  answeredAsOllama, findOllama, forgetOllamaAnswers, isOllamaServer, ollamaLocalUrls, ollamaOrigin, ollamaTags, ollamaUnavailable,
   probeOllama, showCapabilities, thinkingEffort,
 } from "./ollama.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
@@ -94,6 +94,15 @@ const GEMMA: FakeModel = {
   details: { family: "gemma2", parameter_size: "2.6B", quantization_level: "Q4_0" }, capabilities: ["completion"],
 };
 const EMBED: FakeModel = { name: "nomic-embed-text:latest", size: 274_302_450, details: { family: "nomic-bert" } };
+
+describe("Ollama local addresses", () => {
+  it("looks at OLLAMA_HOST when it is set, including a bind-all address rewritten to this computer", () => {
+    expect(ollamaLocalUrls({})).toEqual(["http://127.0.0.1:11434", "http://localhost:11434"]);
+    expect(ollamaLocalUrls({ OLLAMA_HOST: "127.0.0.1:11435" })).toEqual(["http://127.0.0.1:11435"]);
+    expect(ollamaLocalUrls({ OLLAMA_HOST: "http://0.0.0.0:11434" })).toEqual(["http://127.0.0.1:11434"]);
+    expect(ollamaLocalUrls({ OLLAMA_HOST: "not a host" })).toEqual(["http://127.0.0.1:11434", "http://localhost:11434"]);
+  });
+});
 
 describe("Ollama's model list", () => {
   it("keeps the chat models with their size, parameters and quantization", () => {

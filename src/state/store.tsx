@@ -37,7 +37,7 @@ import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
 import { askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit"; import { saveOrChatAlone, type ChatAlone } from "@/lib/chat-alone"; import { taskPatchFields, type TaskUpdatePatch } from "./task-patch";
 import { followBotModel, sameModelSelection } from "../../shared/thread-model";
 import type { BotBodyId } from "../../shared/bot-body";
-import { StoreRefContext } from "./store-ref-context";
+import { StoreRefContext } from "./store-ref-context"; import { openNewBotPanel } from "./new-bot-panel";
 import type { QuestionRequestCardData } from "../../shared/ask-question";
 import type { ProfileRequestCardData } from "../../shared/profile-request";
 import type { ModelRequestCardData } from "../../shared/model-request";
@@ -2433,7 +2433,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           break;
         }
         case "newBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          // A double click lands before React paints the pending state.
+          if (!window.ogb?.remoteClient?.active) { openNewBotPanel(action.section); break; }
           if (creatingBot || stateRef.current.botCreationPending) break;
           creatingBot = true;
           rawDispatch({ type: "botCreationPending", on: true });

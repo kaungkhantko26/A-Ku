@@ -1021,6 +1021,7 @@ describe("saving the newer sections", () => {
       cacheKeepWarm: { enabled: true, windowMinutes: 30 },
       newBotDefaults: { profile: { name: "Fixture Bot" } },
       newBots: { effort: "high" },
+      ollamaSkipAutoAdd: true,
       mistral: { key: "mistral-fixture" }, minimax: { key: "minimax-fixture" },
       cerebras: { key: "cerebras-fixture" }, treg: { key: "treg-fixture" },
       postiz: { key: "postiz-fixture" }, hindsight: { key: "hindsight-fixture" }, groq: { key: "groq-fixture" },

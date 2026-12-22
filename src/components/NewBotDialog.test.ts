@@ -125,6 +125,14 @@ describe("bot draft dialog", () => {
     expect(render().html).toMatch(/^<div[^>]* hidden/);
     expect(render(true).html).not.toMatch(/^<div[^>]* hidden/);
   });
+  it("pre-fills the suggested name once the defaults arrive", async () => {
+    fixture.api.mockResolvedValue({ defaults: { profile: {}, memory: {}, skills: [], routines: [] }, modelSelection: { instanceId: "claude", model: "sonnet" }, suggestedName: "Pixel" });
+    render();
+    fixture.effects[0]();
+    await vi.waitFor(() => expect(fixture.setDraft).toHaveBeenCalledOnce());
+    expect(fixture.setDraft.mock.calls[0]![0].bot.name).toBe("Pixel");
+  });
+
   it("opens immediately with all sections and no creation request", () => {
     const result = render();
     expect(result.html).toContain('role="dialog"');
@@ -133,7 +141,7 @@ describe("bot draft dialog", () => {
     }
     fixture.advanced = false;
     const simple = render().html;
-    expect(simple, "Simple mode picks no model: new bots use the default").not.toContain(">Model<");
+    expect(simple).not.toContain(">Model<");
     expect(simple).toContain(">More settings<");
     expect(simple).toContain("max-w-[440px]");
     fixture.effects[0]();

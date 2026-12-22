@@ -25,6 +25,7 @@ const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.
 const { StoreProvider, useStore } = await import("./store");
 const { api, ApiError } = await import("./api");
 const { botLimitReason, botLimitShown, closeBotLimit, createdPausedBot } = await import("@/lib/bot-limit");
+const { closeNewBotPanel, newBotPanelOpen } = await import("./new-bot-panel");
 
 let seen!: AppState;
 let dispatch!: Dispatch<Action>;
@@ -75,6 +76,7 @@ beforeEach(() => {
   creates = 0;
   created = () => json(REFUSED, 409);
   closeBotLimit();
+  closeNewBotPanel();
 });
 afterEach(async () => {
   root?.unmount();
@@ -95,7 +97,9 @@ describe("a create button with no room, on an older server that caps Starter's b
     await mount([botNamed("maus", { defaultBot: {} } as never), ...five().slice(1)], STARTER);
     created = () => json({ bot: botNamed("new") }, 201);
     await send({ type: "newBot" });
-    await vi.waitFor(() => expect(creates).toBe(1));
+    await settle();
+    expect(creates).toBe(0);
+    expect(newBotPanelOpen()).toBe(true);
     expect(botLimitShown()).toBe(false);
   });
 
@@ -105,7 +109,9 @@ describe("a create button with no room, on an older server that caps Starter's b
     await settle();
     created = () => json({ bot: botNamed("new") }, 201);
     await send({ type: "newBot" });
-    await vi.waitFor(() => expect(creates).toBe(1));
+    await settle();
+    expect(creates).toBe(0);
+    expect(newBotPanelOpen()).toBe(true);
     expect(botLimitShown()).toBe(false);
   });
 
@@ -113,16 +119,22 @@ describe("a create button with no room, on an older server that caps Starter's b
     await mount(five(), { cloudStarter: false });
     created = () => json({ bot: botNamed("new") }, 201);
     await send({ type: "newBot" });
-    await vi.waitFor(() => expect(creates).toBe(1));
+    await settle();
+    expect(creates).toBe(0);
+    expect(newBotPanelOpen()).toBe(true);
     expect(botLimitShown()).toBe(false);
   });
 });
 
 describe("a sixth bot on a Starter Cloud that makes any number", () => {
-  it.each<[string, Action]>([["New bot", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b0" }]])("%s makes it and offers to swap it in", async (_name, action) => {
+  it("opens the create panel for a sixth Starter bot, and Duplicate still makes one that can be swapped in", async () => {
     await mount(five(), { cloudStarter: true, awakeLimit: 5 });
     created = () => json({ bot: botNamed("sixth"), paused: true }, 201);
-    await send(action);
+    await send({ type: "newBot" });
+    await settle();
+    expect(creates).toBe(0);
+    expect(newBotPanelOpen()).toBe(true);
+    await send({ type: "duplicateBot", botId: "b0" });
     await vi.waitFor(() => expect(creates).toBe(1));
     await vi.waitFor(() => expect([botLimitReason(), createdPausedBot()]).toEqual(["created", "sixth"]));
     expect(seen.bots.map((bot) => bot.id)).toContain("sixth");
@@ -131,9 +143,13 @@ describe("a sixth bot on a Starter Cloud that makes any number", () => {
 });
 
 describe("an older server's refusal, when the page's count was stale", () => {
-  it.each<[string, Action]>([["New bot", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b1" }]])("%s shows the popup and no error beside it", async (_name, action) => {
+  it("opens the create panel from New bot, and Duplicate still shows the popup from a stale count", async () => {
     await mount(five().slice(1), STARTER);
-    await send(action);
+    await send({ type: "newBot" });
+    await settle();
+    expect(newBotPanelOpen()).toBe(true);
+    expect(creates).toBe(0);
+    await send({ type: "duplicateBot", botId: "b1" });
     await vi.waitFor(() => expect(botLimitShown()).toBe(true));
     expect(creates).toBe(1);
     expect(seen.error).toBeNull();
