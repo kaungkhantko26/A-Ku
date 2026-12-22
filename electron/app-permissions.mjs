@@ -147,6 +147,14 @@ export function externalLinkUrl(rawUrl) {
   return externalWebUrl(rawUrl);
 }
 
+/** System Settings panes the desktop itself opens; never a page-supplied URL. */
+export function systemSettingsUrl(rawUrl) {
+  if (typeof rawUrl !== "string") throw new Error("A settings address is required");
+  const url = rawUrl.trim();
+  if (/^x-apple\.systempreferences:[A-Za-z0-9._?=&%-]+$/.test(url) || /^ms-settings:[A-Za-z0-9._-]+$/.test(url)) return url;
+  throw new Error("Only this app's own settings panes can be opened");
+}
+
 export function externalWebUrl(rawUrl) {
   if (typeof rawUrl !== "string") throw new Error("A web address is required");
   let url;

@@ -4,8 +4,8 @@ import { PACKAGE_V1_VERSION } from "../shared/package-format.ts";
 import { fetchGithubFolder } from "./share-github.ts";
 import { parseTeamManifest, type ParsedTeamManifest } from "./team-manifest.ts";
 
-export const TEAM_LIBRARY_REPOSITORY = "https://github.com/milind-soni/openmausbot-teams";
-export const TEAM_LIBRARY_RAW_ROOT = "https://raw.githubusercontent.com/milind-soni/openmausbot-teams/main";
+export const TEAM_LIBRARY_REPOSITORY = "https://github.com/kaungkhantko26/A-Ku";
+export const TEAM_LIBRARY_RAW_ROOT = "https://raw.githubusercontent.com/kaungkhantko26/A-Ku/main";
 export const TEAM_LIBRARY_CATALOG_URL = `${TEAM_LIBRARY_RAW_ROOT}/catalog.json`;
 
 // Templates published from MausBot are merged into the catalog automatically, so it grows by several a day.
@@ -204,8 +204,19 @@ async function fetchText(url: string, maxBytes: number, fetcher: Fetcher): Promi
   return raw;
 }
 
+export function emptyTeamCatalog(): TeamCatalog {
+  return { format: "openmaus.catalog", version: 1, repositoryUrl: TEAM_LIBRARY_REPOSITORY, teams: [] };
+}
+
 export async function fetchTeamCatalog(fetcher: Fetcher = fetch): Promise<TeamCatalog> {
-  return parseTeamCatalog(await fetchJson(TEAM_LIBRARY_CATALOG_URL, MAX_CATALOG_BYTES, fetcher));
+  try {
+    return parseTeamCatalog(await fetchJson(TEAM_LIBRARY_CATALOG_URL, MAX_CATALOG_BYTES, fetcher));
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    // A private or empty templates repository answers 401/403/404: the gallery stays usable with no remote templates.
+    if (status === 401 || status === 403 || status === 404) return emptyTeamCatalog();
+    throw error;
+  }
 }
 
 export type ParsedShareableTeam = ParsedTeamManifest | ParsedBotPackage | PackageDocument;

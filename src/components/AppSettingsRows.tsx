@@ -7,6 +7,7 @@ import { withTourReset } from "@/lib/guided-tour";
 import { completionPatch } from "@/lib/onboarding";
 import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
+import { ReleasesLink } from "./ReleasesLink";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
 import { UsbPhoneTakeoverSettings } from "./UsbPhoneTakeoverSettings";
 import { MoreText, SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
@@ -51,6 +52,8 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
                   : t("settings.updates.latest");
   return (
     <SettingRow title={title} subtitle={label}>
+      <div className="flex items-center gap-2">
+      <ReleasesLink />
       <button
         onClick={() => {
           if (s.status === "downloaded") return void updater.install();
@@ -76,6 +79,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
                   : t("settings.updates.restartingShort")
                 : t("settings.updates.check")}
       </button>
+      </div>
     </SettingRow>
   );
 }

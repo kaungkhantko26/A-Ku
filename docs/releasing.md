@@ -131,8 +131,8 @@ to one side's steps belongs in the other too.
 ## Updater migration invariant
 
 `app-update.yml` is baked into every packaged desktop app. Builds through
-0.1.46 point to `milind-soni/openmausbot-releases`; newer builds point to
-`milind-soni/A Ku`. For that reason:
+0.1.46 point to `kaungkhantko26/A-Ku`; newer builds point to
+`kaungkhantko26/A-Ku`. For that reason:
 
 1. Every new release is published byte-for-byte to both repositories during
    the bridge period.

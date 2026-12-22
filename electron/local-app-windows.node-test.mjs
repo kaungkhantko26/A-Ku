@@ -147,6 +147,8 @@ test("its page can't navigate, open windows or frame the server; web links go to
   const { webContents } = FakeWindow.made[0];
   assert.deepEqual(webContents.opener({ url: "https://example.com/" }), { action: "deny" });
   assert.deepEqual(webContents.opener({ url: "file:///etc/passwd" }), { action: "deny" });
+  assert.deepEqual(webContents.opener({ url: "https://user:pass@example.com/" }), { action: "deny" });
+  assert.deepEqual(webContents.opener({ url: "javascript:alert(1)" }), { action: "deny" });
   let prevented = 0;
   const event = { preventDefault: () => { prevented += 1; } };
   webContents.emit("will-navigate", event, "http://127.0.0.1:8799/");

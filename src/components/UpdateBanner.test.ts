@@ -86,6 +86,8 @@ describe("UpdateBanner", () => {
     expect(html).toContain("Update failed");
     expect(html).toContain("Native staging failed");
     expect(html).toContain("Try again");
+    expect(html).toContain("Releases");
+    expect(html).toContain("data-releases-link");
   });
 
   it.each(["ETIMEDOUT while staging", "native error ".repeat(30)])("preserves restart recovery for a nonretryable error: %s", (message) => {
