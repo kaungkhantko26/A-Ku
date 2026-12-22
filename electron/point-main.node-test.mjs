@@ -602,6 +602,7 @@ test("captures keep counting across helper restarts; the input's window is left 
   const open = card.webContents.windowOpen({ url: "https://example.com/a" });
   assert.deepEqual(open, { action: "deny" });
   card.webContents.windowOpen({ url: "javascript:alert(1)" });
+  card.webContents.windowOpen({ url: "https://user:secret@example.com/a" });
   let prevented = false;
   card.webContents.emit("will-navigate", { preventDefault: () => { prevented = true; } }, "http://example.org/b");
   assert.equal(prevented, true);

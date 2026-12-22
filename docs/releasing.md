@@ -130,16 +130,15 @@ to one side's steps belongs in the other too.
 
 ## Updater migration invariant
 
-`app-update.yml` is baked into every packaged desktop app. Builds through
-0.1.46 point to `kaungkhantko26/A-Ku`; newer builds point to
-`kaungkhantko26/A-Ku`. For that reason:
+`app-update.yml` is baked into every packaged desktop app and points at
+`kaungkhantko26/A-Ku`. This repository is private, so an unauthenticated
+updater cannot read its release metadata; the update UI always offers
+https://github.com/kaungkhantko26/A-Ku/releases.
 
-1. Every new release is published byte-for-byte to both repositories during
-   the bridge period.
-2. `openmausbot-releases` must stay public. Do not delete its final bridge
-   release, feeds, or assets.
-3. README and docs downloads point at the canonical repo, while the legacy
-   mirror exists only for installed updater clients and historical releases.
+1. Publish `latest.yml` / `latest-mac.yml` with every desktop release.
+2. Keep download links in the README and docs pointed at this repository.
+3. Do not embed a GitHub token in the packaged app to work around the private
+   repository.
 
 The npm package is published separately and its versioned `.tgz` is attached
 only to the canonical release. It is not a desktop updater artifact; the
