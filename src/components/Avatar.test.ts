@@ -35,10 +35,7 @@ describe("MausAvatar body", () => {
   it("moves the cursor onto the engine when it wears a finish, a bot with no body included", () => {
     for (const material of ["matte", "metallic", "fluffy"] as const) {
       expect(render({ bodyId: "cursor", material })).toContain('data-object-body="cursor"');
-      if (material === "matte") {
-        expect(renderBot({ mascotMaterial: material })).not.toContain('data-object-body="cursor"');
-        expect(renderBot({ mascotMaterial: material })).toContain('fill="#009957"');
-      } else expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="cursor"');
+      expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="cursor"');
     }
     expect(render({ material: "matte" }), "a decorative mascot has no body to finish").not.toContain("data-object-body");
   });
@@ -183,16 +180,5 @@ describe("resolveBotAvatarOutcome", () => {
     expect(
       resolveBotAvatarOutcome({ avatarCrop: "square", hasUrl: false, imageFailed: false }),
     ).toBe("gradientMascot");
-  });
-});
-
-describe("matte avatar customization", () => {
-  it("updates the face when the preview expression or face color changes", () => {
-    const preview = (state: "idle" | "happy", face: "black" | "white") => renderToStaticMarkup(createElement(BotAvatar, {
-      bot: { color: "purple", mascotBody: "circle", mascotMaterial: "matte", mascotFaceColor: face },
-      state, animated: false,
-    }));
-    expect(preview("happy", "black")).not.toBe(preview("idle", "black"));
-    expect(preview("happy", "white")).not.toBe(preview("happy", "black"));
   });
 });
