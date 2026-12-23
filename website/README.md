@@ -28,3 +28,11 @@ Drop the folder anywhere static is served (GitHub Pages, Netlify, Cloudflare Pag
 ## Reusable skill
 
 The reusable skill that describes how to build this kind of site for any product repo lives in the skills library (see `mausbot-style-landing-site`).
+
+## Live releases and changelog
+
+The site reads published stable releases from the public GitHub Releases API on page load and every five minutes while visible. Version labels, platform-specific download links, and the five latest changelog entries update without redeploying the site. Release notes are rendered as text, not executable HTML. If GitHub is unavailable or rate-limited, existing links still open GitHub Releases.
+
+## Vercel
+
+Import `kaungkhantko26/A-Ku` into your Vercel account. Select **Other** as the framework and **website** as the Root Directory. No build command is needed; the output directory is `.`. The folder includes `vercel.json`. The current website publishing branch is `fuller/website`; use that as the production branch until the website PR is merged into `main`.

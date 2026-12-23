@@ -63,11 +63,12 @@
           <a href="#jobs">What it does</a>
           <a href="#plans">Get the app</a>
           <a href="#install">Install</a>
+          <a href="#changelog">Changelog</a>
           <a href="#faq">FAQ</a>
         </div>
         <a class="pill" href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer" aria-label="A Ku releases on GitHub">
           <svg class="ic ic-15"><use href="#i-github"/></svg>
-          <span class="pill-num">v0.1.217</span>
+          <span class="pill-num" data-release-version>v0.1.219</span>
         </a>
         <a class="btn btn-primary btn-sm" href="https://github.com/kaungkhantko26/A-Ku/releases/latest" target="_blank" rel="noreferrer">Download</a>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
@@ -130,9 +131,9 @@
           </h1>
           <p class="hero-sub">A Ku is a calm, local-first AI desktop workspace. Bring your own ChatGPT, Codex, Claude or OpenCode account, give each assistant a job, and keep every conversation, file and key on your Mac.</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary btn-lg" href="https://github.com/kaungkhantko26/A-Ku/releases/download/v0.1.217/A-Ku-0.1.217-arm64.dmg" target="_blank" rel="noreferrer">
+            <a class="btn btn-primary btn-lg" data-release-download="mac" href="https://github.com/kaungkhantko26/A-Ku/releases/latest" target="_blank" rel="noreferrer">
               <svg class="ic ic-15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Download for Mac · v0.1.217
+              <span data-release-mac-label>Download for Mac · v0.1.219</span>
             </a>
             <a class="btn btn-ghost btn-lg" href="#features">See what's inside</a>
           </div>
@@ -555,7 +556,7 @@
               <li><svg class="ic ic-15"><use href="#i-check"/></svg>English and မြန်မာ interface</li>
               <li><svg class="ic ic-15"><use href="#i-check"/></svg>Local data in <code>~/.aku</code>, keys in Keychain</li>
             </ul>
-            <a class="btn btn-primary btn-block" href="https://github.com/kaungkhantko26/A-Ku/releases/latest" target="_blank" rel="noreferrer">Download A Ku · v0.1.217</a>
+            <a class="btn btn-primary btn-block" href="https://github.com/kaungkhantko26/A-Ku/releases/latest" target="_blank" rel="noreferrer"><span data-release-label>Download A Ku · v0.1.219</span></a>
           </article>
 
           <article class="plan" data-reveal>
@@ -599,7 +600,7 @@
         <ol class="steps">
           <li class="step" data-reveal>
             <div class="step-visual sv-1" aria-hidden="true">
-              <div class="sv-dmg"><img src="assets/app-icon-192.png" width="44" height="44" alt="" /><span>A-Ku-0.1.217-arm64.dmg</span><i class="sv-btn">Open</i></div>
+              <div class="sv-dmg"><img src="assets/app-icon-192.png" width="44" height="44" alt="" /><span data-release-filename>A-Ku-0.1.219-arm64.dmg</span><i class="sv-btn">Open</i></div>
             </div>
             <h3><span>1.</span> Download the app</h3>
             <p>Grab the Apple silicon <code>.dmg</code> from Releases and drag A Ku into Applications. Local builds are unsigned, so macOS asks you to confirm once.</p>
@@ -652,7 +653,7 @@
         <div class="faq" data-reveal>
           <details>
             <summary>macOS <svg class="ic ic-16 faq-plus"><use href="#i-plus"/></svg></summary>
-            <div class="faq-body"><p>Open <a href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer">Releases</a> and download the Apple silicon <code>.dmg</code> (for example <code>A-Ku-0.1.217-arm64.dmg</code>). Drag the app into <code>Applications</code>. Local builds are unsigned and not notarized, so macOS may ask you to confirm once.</p></div>
+            <div class="faq-body"><p>Open <a href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer">Releases</a> and download the Apple silicon <code>.dmg</code> (for example <code>A-Ku-0.1.219-arm64.dmg</code>). Drag the app into <code>Applications</code>. Local builds are unsigned and not notarized, so macOS may ask you to confirm once.</p></div>
           </details>
           <details>
             <summary>Windows <svg class="ic ic-16 faq-plus"><use href="#i-plus"/></svg></summary>
@@ -667,6 +668,19 @@
     </section>
 
     <!-- ============ FAQ ============ -->
+    <section class="section" id="changelog" aria-labelledby="changelog-heading">
+      <div class="wrap wrap-narrow">
+        <h2 id="changelog-heading">What’s new in A Ku</h2>
+        <p class="release-status" id="release-status" role="status">Loading the latest GitHub releases…</p>
+        <div class="release-downloads">
+          <a class="btn btn-primary" data-release-download="mac" href="https://github.com/kaungkhantko26/A-Ku/releases/latest">Download for Mac</a>
+          <a class="btn btn-secondary" data-release-download="windows" href="https://github.com/kaungkhantko26/A-Ku/releases/latest">Download for Windows</a>
+        </div>
+        <div id="release-changelog"></div>
+        <a class="link-btn" href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer">All releases on GitHub ↗</a>
+      </div>
+    </section>
+
     <section class="section section-alt" id="faq">
       <div class="wrap wrap-narrow">
         <div class="section-head" data-reveal>
@@ -773,5 +787,6 @@
   </footer>
 
   <script src="app.js"></script>
+  <script src="releases.js?v=1" defer></script>
 </body>
 </html>
