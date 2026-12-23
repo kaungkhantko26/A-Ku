@@ -448,10 +448,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const volatile = halves.volatile.trim();
     const note = halves.stable === null || (!turn.mentionTurn && replay.volatile === volatile) ? ""
       : volatileContextNote(volatile, Boolean(replay.volatile));
-    const textOnly = (text: string) => !options.computerUse || seesImages(turn) || !(turn.images?.length || turn.videos?.length) ? text
+    const textOnly = (text: string) => seesImages(turn) || !(turn.images?.length || turn.videos?.length) ? text
       : `${text}\n\n${TEXT_ONLY_ATTACHMENT_NOTE}`;
     const userTurn = note ? { ...turn, text: withContextNote(note, turn.text) } : turn;
-    const content = options.computerUse && seesImages(turn) ? chatUserContent(userTurn) : textOnly(userTurn.text);
+    const content = seesImages(turn) ? chatUserContent(userTurn) : textOnly(userTurn.text);
     const kept = turn.recalled ? turn.text.replace(`${turn.recalled}\n\n`, "") : turn.text;
     const record = replay.record({ text: kept, sent: textOnly(userTurn.text), ...(note ? { volatile } : {}) });
     const system = halves.stable ?? turn.system;
@@ -550,7 +550,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         const preparation = options.prepareTurn?.(turn, abort.signal);
         if (preparation) { await preparation; model = turn.model || options.models().default; }
         abort.signal.throwIfAborted();
-        if (options.computerUse && turn.images?.length && seesImages(turn)) assertImageTransport(options.apiUrl);
+        if ((turn.images?.length || turn.videos?.length) && seesImages(turn)) assertImageTransport(options.apiUrl);
         ({ messages, record, trim: textTrim.previous } = messagesFor(turn, model));
         request = messages.at(-1)!;
         const room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
@@ -939,8 +939,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     },
     adapter: {
       provider: options.driverKind,
-      capabilities: { ...(options.computerUse ? { computerMcp: options.tools !== false, localComputerMcp: options.tools !== false,
-        browserMcp: options.tools !== false, nativeImageInput: true, images: true, ...(options.videoBytes ? { nativeVideoBytes: options.videoBytes } : {}) } : {}),
+      capabilities: { nativeImageInput: true, images: true, ...(options.computerUse ? { computerMcp: options.tools !== false, localComputerMcp: options.tools !== false,
+        browserMcp: options.tools !== false, ...(options.videoBytes ? { nativeVideoBytes: options.videoBytes } : {}) } : {}),
         ...(options.modelVariants ? { modelVariants: true } : {}), sessionModelSwitch: "in-session", customMcp: options.tools !== false, agentsMcp: options.tools !== false, composioMcp: options.tools !== false,
         dataMcp: options.tools !== false,
         emailMcp: options.tools !== false,

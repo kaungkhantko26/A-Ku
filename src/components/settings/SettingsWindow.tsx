@@ -192,7 +192,7 @@ export function SettingsWindow({ paged = false }: { paged?: boolean }) {
       <SettingsShellContext.Provider value={shell}>
         <div className={paged ? "absolute inset-0 z-40 flex flex-col bg-app" : "glass-popup-frame"} data-settings-sheet data-settings-paged={paged ? "" : undefined} data-settings-look="simple" style={{ ...glassPopupFrameStyle(), ["--settings-narrow-top" as string]: `${glassPopupTopInset() === GLASS_POPUP_GUTTER ? 12 : glassPopupTopInset()}px` }} onMouseDown={(event) => event.target === event.currentTarget && close()}>
           {!paged && <div aria-hidden="true" className="glass-scrim pointer-events-none absolute inset-0" />}
-          <div ref={dialogRef} role="dialog" data-look="settings" aria-modal="true" aria-labelledby="app-settings-title" tabIndex={-1} style={{ outline: "none" }}
+          <div ref={dialogRef} role="dialog" data-look="settings" aria-modal="true" aria-labelledby="app-settings-title" tabIndex={-1} style={{ outline: "none", ...(!narrow && !paged ? { width: "min(900px, calc(100vw - 32px))", height: "min(720px, calc(100dvh - 48px))" } : {}) }}
             data-settings-page-open={target.page} data-settings-advanced={ctx.advanced ? "" : undefined}
             className={cn("relative flex flex-col overflow-hidden text-ink", paged ? "min-h-0 flex-1" : "glass-surface glass-popup animate-pop-in")}>
             {paged
@@ -226,7 +226,7 @@ export function SettingsWindow({ paged = false }: { paged?: boolean }) {
                 <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
                   {!narrow && !paged && closeButton}
                   <div ref={scrollRef} data-settings-scroll data-settings-content=""
-                    className={cn("settings-scroll min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]", narrow ? "pb-12" : "pb-12 ps-8 pe-16")}>
+                    className={cn("settings-scroll min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]", narrow ? "pb-12" : "pb-12 px-8")}>
                     <div className={cn("flex max-w-[640px] flex-col", narrow && "max-w-none")}>
                       <SettingsPageHeader page={page} ctx={ctx} place={place} narrow={narrow} missing={missing} peek={!ctx.advanced && !page.when(ctx) && !anchor} sub={sub} action={headerAction} />
                       <div key={target.page} data-settings-page-body={target.page} className={cn("flex flex-col gap-6", narrow && "px-4")}>
