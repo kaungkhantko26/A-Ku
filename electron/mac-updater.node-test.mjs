@@ -28,7 +28,7 @@ function readHttp(url, headers) {
   });
 }
 
-function harness(t, { fetchZip = true } = {}) {
+function harness(t, { fetchZip = true, automatic = true } = {}) {
   const native = new EventEmitter();
   const nativeCalled = deferred();
   const transferred = deferred();
@@ -62,7 +62,7 @@ function harness(t, { fetchZip = true } = {}) {
   }
   const warnings = [];
   updater.logger = { info() {}, warn(message) { warnings.push(message); }, error() {}, debug() {} };
-  updater.autoInstallOnAppQuit = true;
+  updater.autoInstallOnAppQuit = automatic;
   const workspace = mkdtempSync(join(tmpdir(), "omb-native-stage-"));
   const zip = join(workspace, "update.zip");
   writeFileSync(zip, "fixture ZIP bytes");
@@ -121,7 +121,7 @@ function harness(t, { fetchZip = true } = {}) {
 }
 
 test("real Mac ZIP transfer stays preparing until native ready; restart is single-flight", async (t) => {
-  const h = harness(t);
+  const h = harness(t, { automatic: false });
   await h.found();
   await h.transferred.promise;
   assert.equal(h.state().status, "preparing");
