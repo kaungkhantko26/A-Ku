@@ -11,7 +11,6 @@ import { cn } from "@/lib/cn";
 import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
 import { CHROME_EYES, CHROME_GRADIENT, MAUS_COLORS, type MausColor, type MausMotion, type MausState } from "@/lib/mascot";
 import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
-import { ACTIVE_STATES } from "./mascot-motion";
 import { MOTION_FACE, useBeatState } from "./mascot-beat";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, mascotFaceInk, mascotMaterialSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
 import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
@@ -82,7 +81,7 @@ export type MausAvatarProps = {
   forward?: boolean;
   lookAround?: number;
   trackPointer?: boolean;
-  /** Left out, the mascot moves only while its state is an activity or a beat plays; at rest it holds still until the pointer comes near. */
+  /** Left out, the mascot animates at rest; false keeps decorative previews still. */
   animated?: boolean;
   bodyId?: BotBodyId;
   gradient?: [string, string, string];
@@ -186,7 +185,7 @@ function GradientAvatarComponent(
     if (beat?.spin) inner.current?.spin(beat.spin);
   }, [motion, motionKey, animated]);
 
-  const live = animated ?? (ACTIVE_STATES.has(state) || motionState !== null);
+  const live = animated ?? true;
   return (
     <span
       {...avatarMarks(kind, "mascot")}
@@ -262,7 +261,11 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   useEffect(() => setImageFailed(false), [profile.avatarUrl]);
 
   if (bot.defaultBot && !bot.avatarUrl) {
-    return <img src="/app-icon.svg" alt={label ?? bot.name ?? "A Ku"} width={size} height={size} className="aku-mascot-image shrink-0 rounded-[22%]" />;
+    return <MausAvatar {...mascotProps}
+      bodyId={bot.mascotBody && bot.mascotBody !== "cursor" ? bot.mascotBody : "circle"}
+      color={bot.color} bodyColor={bot.mascotBodyColor || "#ffffff"}
+      faceColor={bot.mascotFaceColor || "black"} material={bot.mascotMaterial || "matte"}
+      size={size} label={label ?? bot.name ?? "A Ku"} kind="bot" />;
   }
 
   const outcome = resolveBotAvatarOutcome({

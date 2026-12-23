@@ -122,9 +122,9 @@ describe("CursorAvatar on the shared clock", () => {
     expect(replaced).toEqual([]);
   });
 
-  it("lets a small idle mascot settle to no frames, and wakes it for a blink", () => {
+  it("lets an explicitly still mascot settle to no frames, and wakes it for a blink", () => {
     const ref = createRef<MausAvatarHandle>();
-    render([{ state: "idle", size: 24, ref }]);
+    render([{ state: "idle", size: 24, ref, animated: false }]);
     run(3000);
     expect(mascotClock().pending()).toBe(0);
     frameRequests = 0;
@@ -134,6 +134,15 @@ describe("CursorAvatar on the shared clock", () => {
     run(500);
     expect(frameRequests).toBeGreaterThan(5);
     expect(mascotClock().pending()).toBe(0);
+  });
+
+  it("keeps an idle mascot moving without hover by default", () => {
+    render([{ state: "idle", size: 44 }]);
+    run(3000);
+    frameRequests = 0;
+    run(1000);
+    expect(frameRequests).toBeGreaterThan(0);
+    expect(mascotClock().pending()).toBe(1);
   });
 
   it("leaves an alert glyph's layer alone between its appearances", () => {

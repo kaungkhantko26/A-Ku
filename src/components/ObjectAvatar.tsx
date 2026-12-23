@@ -6,7 +6,6 @@ import { mountAvatar, type AvatarOptions, type MountedAvatar } from "../../packa
 import type { AvatarDefinition, AvatarMood, AvatarState } from "../../packages/phone-protocol/src/open-bot-avatar/types.ts";
 import { DONE_TURN_S } from "../../packages/phone-protocol/src/open-bot-avatar/motion.ts";
 import { usePrefersReducedMotion } from "./mascot-clock";
-import { ACTIVE_STATES } from "./mascot-motion";
 
 export type ObjectLook = { state: AvatarState; mood: AvatarMood };
 
@@ -70,7 +69,7 @@ function ObjectAvatarComponent({ definition, fill, faceColor, material, size = 4
   const cheering = useFinishCheer(state);
   const [hovered, setHovered] = useState(false);
   const engaged = hovered && animated !== false && !reduced;
-  const live = !reduced && (animated ?? (ACTIVE_STATES.has(state) || cheering || engaged));
+  const live = !reduced && (animated ?? true);
   const shown = cheering && live ? DONE : objectLook(engaged && objectLook(state).state === "idle" ? "happy" : state);
   const options: AvatarOptions = {
     definition,

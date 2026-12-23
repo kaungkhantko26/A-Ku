@@ -3,6 +3,7 @@ import { useStoreSelector } from "@/state/store-select";
 import { useTeamPeople } from "@/state/team-people";
 import { TeamPeopleCard } from "../../CloudAccountSettings";
 import { ActivitySection } from "../../ActivitySection";
+import { StorageCleanerSettings } from "../../StorageCleanerSettings";
 import { AttachmentStorageSettings } from "../../AttachmentStorageSettings";
 import { AccessOverview } from "../../bot-access/AccessOverview";
 import { PeopleSection } from "../../PeopleSection";
@@ -21,7 +22,7 @@ export function DataPage() {
   const { ctx } = useSettingsShell();
   return <>
     <AdvancedPagePart anchor="storage"><SettingsGroup label={t("settings.data.storage")} block="storage">
-      <SettingsRows><AttachmentStorageSettings /></SettingsRows>
+      <SettingsRows><StorageCleanerSettings /><AttachmentStorageSettings /></SettingsRows>
     </SettingsGroup></AdvancedPagePart>
     {ctx.advanced && <ThreadCleanupSettings />}
     {!ctx.desktop && ctx.admin && <AdvancedPagePart anchor="activity"><ActivitySection /></AdvancedPagePart>}

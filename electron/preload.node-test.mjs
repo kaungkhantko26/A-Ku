@@ -216,3 +216,13 @@ test("the browser pane bridge asks main over its own channels with only the pane
   await exposed.api.browserPane.hold(input);
   assert.deepEqual(invocations.slice(before), [["browser-pane:hold", input]]);
 });
+
+test("storage cleaner accepts only a boolean and cannot select other app files", async () => {
+  const before = invocations.length;
+  await exposed.api.storageCache();
+  await exposed.api.storageCache("/Users/another-app");
+  await exposed.api.storageCache(true);
+  assert.deepEqual(invocations.slice(before), [
+    ["desktop:storage-cache", false], ["desktop:storage-cache", false], ["desktop:storage-cache", true],
+  ]);
+});

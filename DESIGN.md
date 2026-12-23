@@ -19,7 +19,7 @@ lists them. The rest rely on review.
 
 1. **Calm by default.** The resting screen is quiet. Nothing blinks, counts
    or competes for attention unless the person needs to act. When in doubt,
-   leave it out.
+   leave it out. A Ku bot mascots may use gentle idle motion, with reduced motion respected.
 2. **One product.** A new screen looks like it was always there. Use the
    tokens, components and words that already exist. A one-off style is a bug.
 3. **Name it, don't explain it.** A good label beats a paragraph. If a
