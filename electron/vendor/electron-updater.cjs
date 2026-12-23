@@ -15528,13 +15528,9 @@ var require_MacUpdater = __commonJS({
                 }
               });
               this.dispatchUpdateDownloaded(event);
-              if (this.autoInstallOnAppQuit) {
-                this.nativeUpdater.once("error", fail);
-                this.nativeUpdater.once("update-downloaded", ready);
-                this.nativeUpdater.checkForUpdates();
-              } else {
-                ready();
-              }
+              this.nativeUpdater.once("error", fail);
+              this.nativeUpdater.once("update-downloaded", ready);
+              this.nativeUpdater.checkForUpdates();
             } catch (error) {
               fail(error);
             }
