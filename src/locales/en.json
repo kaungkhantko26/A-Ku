@@ -49,7 +49,7 @@
   "directConnect.tested": "{service} answered. The connected account is shown on the card.",
   "githubMcp.description": "Issues, pull requests, repositories and code, through GitHub’s own tools.",
   "githubMcp.notice": "Connect with the GitHub sign-in already on this computer, or paste a personal access token. A Ku never shows the token again, and Disconnect removes it. A bot that can use GitHub can read and change the repositories that token can reach, so choose which bots get it under Bot access.",
-  "vercelMcp.description": "Projects, deployments, logs and domains on your Vercel account.",
+  "vercelMcp.description": "Connect your own Vercel account to A Ku.",
   "vercelMcp.notice": "Paste a Vercel access token, or sign in with Vercel. A Ku never shows the token again, and Disconnect removes it. A bot that can use Vercel can read and change the projects that account can reach, so choose which bots get it under Bot access.",
   "linearMcp.description": "Issues, projects and teams in your Linear workspace.",
   "linearMcp.notice": "Sign in with Linear. No API key needed. A bot that can use Linear can read and change issues and projects, so choose which bots get it under Bot access.",

@@ -5,7 +5,7 @@ import { basename, dirname, join, sep } from "node:path";
 export const LATEST_RELEASE_URL = "https://api.github.com/repos/kaungkhantko26/A-Ku/releases/latest";
 /** Written by .github/workflows/promote-stable.yml: the released version our own Clouds have run for 48 hours. */
 export const STABLE_CHANNEL_URL = "https://raw.githubusercontent.com/kaungkhantko26/A-Ku/channels/stable.json";
-/** The releases page a person can open when an unauthenticated check cannot read this private repository. */
+/** The releases page available when a metadata lookup fails. */
 export const RELEASES_PAGE_URL = "https://github.com/kaungkhantko26/A-Ku/releases";
 const CACHE_MS = 60 * 60_000;
 /** A press of Check for updates looks again unless the last lookup is younger than this. Any session may press it, and
