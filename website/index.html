@@ -14,7 +14,7 @@
   <meta property="og:image" content="assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=live-releases-20261223" />
+  <link rel="stylesheet" href="styles.css?v=interactive-20261224" />
   <script>
     (function () {
       try {
@@ -381,7 +381,7 @@
           <div class="how-copy" data-reveal>
             <p class="eyebrow">How it works</p>
             <h2>Your assistants,<br />your machine.</h2>
-            <p class="how-lead">A Ku runs on your own computer and talks to the provider accounts you already pay for. There is no middleman account, no proxy, and nothing to cancel.</p>
+            <p class="how-lead">A Ku runs on your own computer and talks to the provider accounts you already pay for. Your chosen provider receives the prompts and attachments you send. Local models can keep inference on your device.</p>
             <ul class="how-list">
               <li>
                 <span class="how-ico">127.0.0.1</span>
@@ -389,7 +389,7 @@
               </li>
               <li>
                 <span class="how-ico">~/.aku</span>
-                <div><b>Nothing leaves unless you send it</b><p>Conversations, workspace files and events live in <code>~/.aku</code> on your own disk. Local-first is the default, not a setting.</p></div>
+                <div><b>Your workspace lives on your disk</b><p>Conversations, workspace files and events live in <code>~/.aku</code> on your own disk. Connected AI and app services receive the context needed for their tasks.</p></div>
               </li>
               <li>
                 <span class="how-ico">0 billing</span>
@@ -400,8 +400,8 @@
 
           <div class="how-visual" data-reveal>
             <div class="code-card">
-              <div class="code-bar"><i></i><i></i><i></i><span>~/.aku — settings</span></div>
-              <pre><code><span class="c-dim">{</span>
+              <div class="code-bar"><i></i><i></i><i></i><span>A Ku · illustrative settings</span><button type="button" class="code-copy" id="copyExample">Copy example</button></div>
+              <pre aria-label="Illustrative A Ku settings"><code id="settingsExample"><span class="c-dim">{</span>
   <span class="c-key">"product"</span>: <span class="c-str">"A Ku"</span>,
   <span class="c-key">"workspace"</span>: <span class="c-str">"~/.aku"</span>,
   <span class="c-key">"server"</span>: <span class="c-str">"127.0.0.1"</span>,
@@ -412,6 +412,17 @@
 <span class="c-dim">}</span></code></pre>
             </div>
 
+            <p class="code-feedback" id="copyFeedback" role="status"></p>
+            <div class="provider-demo">
+              <h3>Choose how you want to work</h3>
+              <div class="provider-options" role="group" aria-label="Explore AI modes">
+                <button type="button" class="provider-option" data-provider="chat" aria-pressed="true">ChatGPT Chat</button>
+                <button type="button" class="provider-option" data-provider="codex" aria-pressed="false">Codex Agent</button>
+                <button type="button" class="provider-option" data-provider="claude" aria-pressed="false">Claude</button>
+                <button type="button" class="provider-option" data-provider="local" aria-pressed="false">Local model</button>
+              </div>
+              <p class="provider-description" id="providerDescription" aria-live="polite">Chat-only answers with no terminal, file editing or computer actions. Connect your supported ChatGPT account inside A Ku.</p>
+            </div>
             <div class="mcp-card">
               <div class="mcp-head">
                 <span class="mcp-badge"><svg class="ic ic-15"><use href="#i-apps"/></svg></span>
@@ -603,7 +614,7 @@
               <div class="sv-dmg"><img src="assets/app-icon-192.png" width="44" height="44" alt="" /><span data-release-filename>A-Ku-0.1.219-arm64.dmg</span><i class="sv-btn">Open</i></div>
             </div>
             <h3><span>1.</span> Download the app</h3>
-            <p>Grab the Apple silicon <code>.dmg</code> from Releases and drag A Ku into Applications. Local builds are unsigned, so macOS asks you to confirm once.</p>
+            <p>Grab the Apple silicon <code>.dmg</code> from Releases and drag A Ku into Applications. Personal builds are not Apple-notarized; macOS may refuse to open them.</p>
           </li>
           <li class="step" data-reveal>
             <div class="step-visual sv-2" aria-hidden="true">
@@ -653,7 +664,7 @@
         <div class="faq" data-reveal>
           <details>
             <summary>macOS <svg class="ic ic-16 faq-plus"><use href="#i-plus"/></svg></summary>
-            <div class="faq-body"><p>Open <a href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer">Releases</a> and download the Apple silicon <code>.dmg</code> (for example <code>A-Ku-0.1.219-arm64.dmg</code>). Drag the app into <code>Applications</code>. Local builds are unsigned and not notarized, so macOS may ask you to confirm once.</p></div>
+            <div class="faq-body"><p>Open <a href="https://github.com/kaungkhantko26/A-Ku/releases" target="_blank" rel="noreferrer">Releases</a> and download the Apple silicon <code>.dmg</code> (for example <code>A-Ku-0.1.219-arm64.dmg</code>). Drag the app into <code>Applications</code>. Personal builds are not Apple-notarized; macOS may refuse to open them.</p></div>
           </details>
           <details>
             <summary>Windows <svg class="ic ic-16 faq-plus"><use href="#i-plus"/></svg></summary>
@@ -786,7 +797,8 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <button type="button" class="back-top" id="backTop" hidden aria-label="Back to top">↑ Back to top</button>
+  <script src="app.js?v=interactive-20261224"></script>
   <script src="releases.js?v=1" defer></script>
 </body>
 </html>
