@@ -256,4 +256,41 @@
       revealEls.forEach(function (el) { io.observe(el); });
     }
   }
+
+  var copyExample = document.getElementById("copyExample");
+  var example = document.getElementById("settingsExample");
+  var feedback = document.getElementById("copyFeedback");
+  if (copyExample && example && feedback) {
+    copyExample.addEventListener("click", async function () {
+      try {
+        if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(example.textContent);
+        feedback.textContent = "Example copied. This illustrates the app; it is not an import configuration.";
+      } catch (_) {
+        feedback.textContent = "Copy unavailable. Select the example text and copy it manually.";
+      }
+    });
+  }
+  var descriptions = {
+    chat: "Chat-only answers with no terminal, file editing or computer actions. Connect your supported ChatGPT account inside A Ku.",
+    codex: "Work on files and code with Codex Agent. Tool access follows your bot permissions. Connect your Codex account inside A Ku.",
+    claude: "Choose Claude for your assistant and connect a supported account inside A Ku. Available models and usage limits depend on your provider.",
+    local: "Connect a compatible local model endpoint, such as Ollama. When the model and tools run locally, inference can stay on your device."
+  };
+  var providerDescription = document.getElementById("providerDescription");
+  var providerButtons = Array.from(document.querySelectorAll("[data-provider]"));
+  providerButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!providerDescription || !descriptions[button.dataset.provider]) return;
+      providerButtons.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      providerDescription.textContent = descriptions[button.dataset.provider];
+    });
+  });
+  var backTop = document.getElementById("backTop");
+  if (backTop) {
+    function updateBackTop() { backTop.hidden = window.scrollY < 700; }
+    window.addEventListener("scroll", updateBackTop, { passive: true });
+    updateBackTop();
+    backTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" }); });
+  }
 })();
