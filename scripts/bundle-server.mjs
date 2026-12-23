@@ -245,3 +245,6 @@ await build({ entryPoints: [piMcpExtSrc], outfile: piMcpExtDest, bundle: true,
 // package.json, and the server reports this one (server/environment.ts).
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 writeFileSync(join(outdir, "package.json"), `${JSON.stringify({ type: "module", version })}\n`);
+
+copyFileSync(join(server, "pdf-reader.worker.mjs"), join(outdir, "pdf-reader.worker.mjs"));
+cpSync(join(root, "node_modules", "pdfjs-dist"), join(outdir, "pdfjs"), { recursive: true, dereference: true });

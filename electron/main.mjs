@@ -40,7 +40,7 @@ let desktopTray = null, linuxTray = null; // Linux: an Open/Quit icon the window
 import { collisionFreeDownloadPath, defaultSaveName, openFolder, openHtmlCopy, openLogsFolder, revealDownloadWhenDone, revealInFolder, withSavableFile } from "./save-file.mjs";
 import { installFolderPickers } from "./folder-pickers.mjs";
 import { desktopViewerPermissionAllowed } from "./desktop-viewer-permissions.mjs";
-import { appPermissionHandlers, externalLinkUrl } from "./app-permissions.mjs";
+import { appPermissionHandlers, externalLinkUrl, systemSettingsUrl } from "./app-permissions.mjs";
 import { appFrameNavigationAllowed } from "./app-frame-guard.mjs";
 import { writeClipboardText } from "./clipboard-write.mjs";
 import {
@@ -151,6 +151,13 @@ cloudEntry.fromLaunch(process.argv); const teamLinks = installTeamJoin({ argv: p
 let pendingPackageInstallUrl = pendingOrganizationEntry ? null : packageUrlFromCommandLine(process.argv);
 let pendingChatLink = pendingOrganizationEntry ? null : chatLinkFromCommandLine(process.argv); const appLaunches = createAppLaunches(); appLaunches.fromArgs(process.argv);
 let organizationEntryReady = false;
+const openSafeExternal = (url) => {
+  try {
+    return shell.openExternal(systemSettingsUrl(url));
+  } catch {
+    return shell.openExternal(externalLinkUrl(url));
+  }
+};
 let mainWindow = null; installPlacePage({ window: () => mainWindow, BrowserWindow, webContents: electronWebContents, createView: pageViewWanted(app.commandLine) ? (options) => new WebContentsView(options) : null, quitting: () => desktopShutdownStarted, quit: () => app.quit(), placed: (win, page) => launchRecord.watchPage(win, page) }); const browserPanes = createBrowserPanes({ createView: (options) => new WebContentsView(options), createPopup: (options) => new BrowserWindow(options), createParking: () => new BrowserWindow({ show: false, width: 1280, height: 800, skipTaskbar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }), keepsRunning: () => process.platform === "darwin" || hiddenStart || alwaysOnHome.on(), quitting: () => desktopShutdownStarted, fromPartition: (name) => session.fromPartition(name), owner: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null), chromeVersion: process.versions.chrome, log: (line) => slog(line) });
 const serverUnavailableWindows = new WeakSet();
 let unreadCount = 0;
@@ -778,7 +785,7 @@ function ensureCloudAccount() {
   cloudAccount = createCloudAccountClient({
     store: cloudAccountStore(),
     platform: process.platform, deviceName: os.hostname().slice(0, 100) || "My computer", appVersion: app.getVersion(), origin: cloudTarget(process.env).origin,
-    openBrowser: url => shell.openExternal(url), awaitingWake: () => cloudPower.awaiting(), warn: slog, attended: () => { try { const win = mainWindow; return BrowserWindow.getFocusedWindow() !== null || Boolean(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized()) || oneHome.underWay(); } catch { return true; } }, // in front or visible (an inactive app's window too), or a move under way
+    openBrowser: url => openSafeExternal(url), awaitingWake: () => cloudPower.awaiting(), warn: slog, attended: () => { try { const win = mainWindow; return BrowserWindow.getFocusedWindow() !== null || Boolean(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized()) || oneHome.underWay(); } catch { return true; } }, // in front or visible (an inactive app's window too), or a move under way
     onState: state => {
       talk.placeChanged(); cloudSync.accountChanged(state.account?.id ?? null); rememberCloudHome(state);
       rememberedHome = rememberedCloudHome(rememberedHome, state);
@@ -882,7 +889,7 @@ function ensureManagedDesktop() {
     migrateIdentity: identity => managedDesktopRelay.sendIdentity(serverProc, identity),
     library: orgLibrary,
     appVersion: app.getVersion(),
-    openBrowser: url => shell.openExternal(url),
+    openBrowser: url => openSafeExternal(url),
     onState: state => {
       if (state.status === "license-expired") companyBackupController?.abort(); void tailnetShare.recheck();
       const lost = ["signed-out", "reauth-required"].includes(state.status), withoutStorage = state.status === "connected" && !state.cloudBackups;
@@ -1897,7 +1904,7 @@ function createWindow({ deferNavigation = false } = {}) {
   const primary = screen.getPrimaryDisplay();
   const displays = [primary, ...screen.getAllDisplays().filter((display) => display.id !== primary.id)];
   const restored = resolveWindowState(windowStateFile.read(), displays.map((display) => display.workArea));
-  const pagePreferences = { contextIsolation: true, preload: path.join(__dirname, "preload.cjs"),
+  const pagePreferences = { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, preload: path.join(__dirname, "preload.cjs"),
     additionalArguments: [...desktopCompanionRendererArguments(rendererOrigin(), desktopRemoteAccess),
       `--omb-app-version=${app.getVersion()}`, ...(linuxSoftwareRendering ? [SOFTWARE_RENDERING_ARG] : [])] };
   const win = new BrowserWindow({
@@ -2203,7 +2210,7 @@ ipcMain.handle("perm:status", (event) => ({
   pageMic: appPermissions?.pageMicrophone(event) ?? "refused",
 }));
 ipcMain.handle("perm:request-mic", localOnly("perm:request-mic", () => askForMicrophone({ available: nativeActions.appleMediaPermissions, systemPreferences })));
-const privacySettings = pane => openPrivacySettings(pane, { available: nativeActions.applePrivacySettings, openExternal: url => shell.openExternal(url) });
+const privacySettings = pane => openPrivacySettings(pane, { available: nativeActions.applePrivacySettings, openExternal: url => openSafeExternal(url) });
 ipcMain.handle("perm:open-settings", localOnly("perm:open-settings", (_event, pane) => privacySettings(pane)));
 
 ipcMain.handle("desktop:relaunch", localOnly("desktop:relaunch", (event) => {
@@ -2213,7 +2220,7 @@ ipcMain.handle("desktop:relaunch", localOnly("desktop:relaunch", (event) => {
 }));
 
 const talk = installTalk({ ipcMain, localOnly, localOrHome, BrowserWindow, appleSpeech: nativeActions.appleSpeech, windowsSpeech: nativeActions.windowsSpeech,
-  speech: { start: startSpeech, stop: stopSpeech, finish: finishSpeech, busy: speechBusy, micStatus: speechMicStatus }, userData: app.getPath("userData"), dialog, language: () => nativeText.prefs.language() ?? "", packaged: app.isPackaged, devUrl: DEV_URL, nativeImage, iconPath: APP_ICON, openLink: queueChatLink, reveal: revealForLink, log: slog, t: nativeT, privacySettings, openExternal: url => void shell.openExternal(url), systemPreferences });
+  speech: { start: startSpeech, stop: stopSpeech, finish: finishSpeech, busy: speechBusy, micStatus: speechMicStatus }, userData: app.getPath("userData"), dialog, language: () => nativeText.prefs.language() ?? "", packaged: app.isPackaged, devUrl: DEV_URL, nativeImage, iconPath: APP_ICON, openLink: queueChatLink, reveal: revealForLink, log: slog, t: nativeT, privacySettings, openExternal: url => void openSafeExternal(url), systemPreferences });
 
 ipcMain.handle("companion:state", localOnly("companion:state", () => desktopCompanionState()));
 function managedRemoteAccessRefusal() {
@@ -2484,7 +2491,7 @@ const placeSwitch = createPlaceSwitch({ changed: () => railChanged(), stop: () =
 chromeRail.install(ipcMain); installSettingsPlaceMenu({ ipcMain, guard: workspaceOnly, places: railList, popup: (items, choose) => new Promise(done => Menu.buildFromTemplate(items.map(item => ({ label: item.label, type: "checkbox", checked: item.checked, click: () => choose(item.id) }))).popup({ window: mainWindow, callback: done })), open: id => placeSwitch.ask(id, stale => { if (id === LOCAL_ID) localProfiles.cancel(); return openPlace(id, stale); }), shows: id => Boolean(placePage()) && (placePageIsLocal() ? id === LOCAL_ID : environmentsState.activeId === id), send: page => placePage()?.send("app:open-settings", page) });
 function railChanged() { chromeRail.refresh(); rail.changed(); }
 const accountPages = [() => (placePageIsLocal() ? placePage() : null), () => ({ send: channel => chromeRail.send(channel) })];
-const accountRing = createDesktopRing({ allowed: () => app.isPackaged && !desktopRemoteAccess, active: cloudAccountStore, savedStore: () => createCloudAccountStore({ file: path.join(app.getPath("userData"), cloudTarget(process.env).saved), encryption: cloudEncryption }), stash: () => jsonFile(path.join(app.getPath("userData"), cloudTarget(process.env).places)), client: ensureCloudAccount, origin: cloudTarget(process.env).origin, makeClient: ({ store, onState }) => createCloudAccountClient({ store, onState, platform: process.platform, deviceName: os.hostname().slice(0, 100) || nativeT("native.accounts.myComputer"), appVersion: app.getVersion(), origin: cloudTarget(process.env).origin, openBrowser: url => shell.openExternal(url) }), saved: () => environmentsState, persist: persistEnvironments, session: () => session.defaultSession, mine: () => myCloud(), leaveWindow: () => (placePage() && !placePageIsLocal() ? navigateMainWindow(rendererOrigin()) : null), rows: () => railList(), holding: () => oneHome.holding(), letGo: id => { homeWindow.accountLeaving(); homePlaces.remember(null); computerSharing?.leaveAccount(id); }, lendingDone: () => computerSharing?.goodbyesDone(), settled: () => showHome(), forgetLending: env => sharingController().forget(env), tell: () => { accounts.tell(); railChanged(); }, log: slog }); const accounts = installAccounts({ ipcMain, ownPage: event => chromeRail.owns(event) || cloudPageAsking(event) === "local", placePage: event => cloudPageAsking(event) !== null || ownCloudPage(event) !== null || homeWindow.homePage(event) || (Boolean(ownHome?.home()) && activeEnvironment(environmentsState)?.origin === ownHome.home().origin && workspaceSenderAllowed(event, placePage(), environmentsState, rendererOrigin())), ownServerPage: event => Boolean(ownHome?.owns(activeEnvironment(environmentsState) ?? {})) && workspaceSenderAllowed(event, placePage(), environmentsState, rendererOrigin()), account: () => (app.isPackaged && !desktopRemoteAccess ? cloudAccount : null), client: ensureCloudAccount, ring: accountRing, t: nativeT, holdSheet: open => chromeRail.holdOpen(open), tellSheet: request => chromeRail.send("accounts:open-sheet", request), tell: () => { for (const page of accountPages) page()?.send("accounts:changed"); } });
+const accountRing = createDesktopRing({ allowed: () => app.isPackaged && !desktopRemoteAccess, active: cloudAccountStore, savedStore: () => createCloudAccountStore({ file: path.join(app.getPath("userData"), cloudTarget(process.env).saved), encryption: cloudEncryption }), stash: () => jsonFile(path.join(app.getPath("userData"), cloudTarget(process.env).places)), client: ensureCloudAccount, origin: cloudTarget(process.env).origin, makeClient: ({ store, onState }) => createCloudAccountClient({ store, onState, platform: process.platform, deviceName: os.hostname().slice(0, 100) || nativeT("native.accounts.myComputer"), appVersion: app.getVersion(), origin: cloudTarget(process.env).origin, openBrowser: url => openSafeExternal(url) }), saved: () => environmentsState, persist: persistEnvironments, session: () => session.defaultSession, mine: () => myCloud(), leaveWindow: () => (placePage() && !placePageIsLocal() ? navigateMainWindow(rendererOrigin()) : null), rows: () => railList(), holding: () => oneHome.holding(), letGo: id => { homeWindow.accountLeaving(); homePlaces.remember(null); computerSharing?.leaveAccount(id); }, lendingDone: () => computerSharing?.goodbyesDone(), settled: () => showHome(), forgetLending: env => sharingController().forget(env), tell: () => { accounts.tell(); railChanged(); }, log: slog }); const accounts = installAccounts({ ipcMain, ownPage: event => chromeRail.owns(event) || cloudPageAsking(event) === "local", placePage: event => cloudPageAsking(event) !== null || ownCloudPage(event) !== null || homeWindow.homePage(event) || (Boolean(ownHome?.home()) && activeEnvironment(environmentsState)?.origin === ownHome.home().origin && workspaceSenderAllowed(event, placePage(), environmentsState, rendererOrigin())), ownServerPage: event => Boolean(ownHome?.owns(activeEnvironment(environmentsState) ?? {})) && workspaceSenderAllowed(event, placePage(), environmentsState, rendererOrigin()), account: () => (app.isPackaged && !desktopRemoteAccess ? cloudAccount : null), client: ensureCloudAccount, ring: accountRing, t: nativeT, holdSheet: open => chromeRail.holdOpen(open), tellSheet: request => chromeRail.send("accounts:open-sheet", request), tell: () => { for (const page of accountPages) page()?.send("accounts:changed"); } });
 const railActs = (event, id) => chromeRail.owns(event) || (senderIsLocal(event) && placesTogether.listsCircle(id)); const rail = installCloudRail({ t: nativeT, ipcMain, clipboard, openCloud: openOwnCloud, switchAccount: id => accountRing().switchTo(id), account: () => (app.isPackaged && !desktopRemoteAccess ? cloudAccount : null),
   guard: handler => (event, ...args) => (chromeRail.owns(event) ? handler(event, ...args) : workspaceOnly(handler)(event, ...args)),
   lists: event => chromeRail.owns(event), acts: railActs, trusted: event => chromeRail.owns(event) || senderIsLocal(event), beside: () => chromeRail.shown(), tabs: () => chromeRail.tabs() !== null,
@@ -2493,7 +2500,7 @@ const railActs = (event, id) => chromeRail.owns(event) || (senderIsLocal(event) 
   add: { choices: () => ({ cloud: cloudOffersAllowed(), link: !desktopRemoteAccess, address: !desktopRemoteAccess && !homeWindow.cloudOrigin(), account: !desktopRemoteAccess && Boolean(accounts.view().active) }),
     probe: serverConnect.probe, tailscalePeers: () => listTailscalePeers(), run: (choice, link, code) => (choice === "link" ? (link ? (code === null ? connectHostedWorkspace(link) : serverConnect.connect(link, code)) : addServerFromClipboard()) : choice === "address" ? openWorkspaceSettings() : homeWindow.cloudOrigin() ? undefined : openCloudAdd("app_menu")) } });
 const announceAddedCloud = createAddedCloudNotice({ t: nativeT, Notification, focused: () => Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFocused()), sheetOpen: rail.sheetOpen,
-  open: id => { if (!desktopTray?.show()) activateExistingWindow(appWindows()); void openOwnCloud(id); }, shown: () => cloudAccount?.addDone() }); const desktopNotifications = installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch: (...args) => session.defaultSession.fetch(...args), window: () => mainWindow, mayNotify: (contents, url) => appPermissions?.check(contents, "notifications", url, { isMainFrame: true }) === true, reveal: revealForLink, openPlace: origin => (origin === homeWindow.cloudOrigin() ? showHome({ place: "cloud" }) : workspaceMenuAction(() => switchEnvironment(origin === rendererOrigin() ? LOCAL_ID : environmentsState.environments.find(entry => entry.origin === origin)?.id))), openExternal: url => shell.openExternal(url), stateFile: () => path.join(app.getPath("userData"), "desktop-notifications.json") });
+  open: id => { if (!desktopTray?.show()) activateExistingWindow(appWindows()); void openOwnCloud(id); }, shown: () => cloudAccount?.addDone() }); const desktopNotifications = installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch: (...args) => session.defaultSession.fetch(...args), window: () => mainWindow, mayNotify: (contents, url) => appPermissions?.check(contents, "notifications", url, { isMainFrame: true }) === true, reveal: revealForLink, openPlace: origin => (origin === homeWindow.cloudOrigin() ? showHome({ place: "cloud" }) : workspaceMenuAction(() => switchEnvironment(origin === rendererOrigin() ? LOCAL_ID : environmentsState.environments.find(entry => entry.origin === origin)?.id))), openExternal: url => openSafeExternal(url), stateFile: () => path.join(app.getPath("userData"), "desktop-notifications.json") });
 // A place's colour (place-look.mjs): the Admin's for a Cloud, this app's for This computer and a server connected by
 // hand; changed on the place's own page or from the window's rail, whatever that server runs.
 installPlaceLook({ ipcMain, guard: workspaceOnly, place: () => savedPlace(environmentsState), session: () => ({ clouds: desktopRemoteAccess ? null : cloudAccount?.state().clouds ?? null, homeOrigin: myCloud() }),

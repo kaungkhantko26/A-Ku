@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { RuntimeEvent } from "../contracts.ts";
 import { createChatGptChat } from "./chatgpt-chat.ts";
@@ -55,4 +58,26 @@ it("does not send a message when its own account is signed out", async () => {
     await expect(provider.adapter.sendTurn({ threadId: "fixture", text: "Hello" })).rejects.toThrow("Sign in to ChatGPT");
     expect(fetch).not.toHaveBeenCalled();
   } finally { await provider.dispose(); }
+});
+
+it("sends photo bytes through chat-only Responses without enabling computer tools", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "aku-chat-photo-"));
+  const path = join(folder, "photo.png");
+  const photo = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6fQAAAABJRU5ErkJggg==";
+  writeFileSync(path, Buffer.from(photo, "base64"));
+  const bodies: string[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: unknown, init?: RequestInit) => { bodies.push(String(init?.body)); return answer(); }));
+  const provider = await createChatGptChat(input, { auth: auth(), apiUrl: "https://fixture.invalid/v1" });
+  try {
+    const events: RuntimeEvent[] = [];
+    provider.adapter.onEvent(event => events.push(event));
+    await provider.adapter.sendTurn({ threadId: "photo", model: "fixture-chat", text: "Describe the photo", images: [{ path, mime: "image/png", bytes: Buffer.from(photo, "base64").length }] });
+    await vi.waitFor(() => expect(events.some(event => event.type === "turn.completed")).toBe(true));
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain(photo);
+    expect(bodies[0]).toContain("input_image");
+    expect(JSON.parse(bodies[0]).tools ?? []).toEqual([]);
+    expect(provider.adapter.capabilities.computerMcp).not.toBe(true);
+    expect(provider.adapter.capabilities.nativeImageInput).toBe(true);
+  } finally { await provider.dispose(); rmSync(folder, { recursive: true, force: true }); }
 });

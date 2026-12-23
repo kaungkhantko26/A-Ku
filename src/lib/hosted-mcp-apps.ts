@@ -7,8 +7,10 @@ import klingAiLogo from "@/assets/kling-ai/logo.png";
 import poppyLogo from "@/assets/poppy/logo.png";
 import whopLogo from "@/assets/whop/logo.png";
 import type { LocaleKey } from "@/locales";
+import { GITHUB_MCP_URL, VERCEL_MCP_URL } from "../../shared/direct-connectors";
 import { googleService } from "../../shared/google-mcp";
 import { POSTIZ_SERVER } from "../../shared/postiz";
+import { APP_LOGOS } from "./app-logos";
 
 export interface HostedMcpApp {
   /** The card's id (`data-app-tile`) and the name the server is added under (then `-2`, `-3`…): a valid server name. */
@@ -20,8 +22,10 @@ export interface HostedMcpApp {
   /** A service with no browser sign-in takes a key the person pastes, sent as `Authorization: Bearer`; `url` is where
    * they make one. Without it the card signs in with browser OAuth. */
   readonly key?: { readonly url: string };
-  /** Its licensed logo, or a neutral lucide glyph when the service publishes none we may ship. */
-  readonly icon: { readonly image: string } | { readonly glyph: LucideIcon };
+  /** The card also offers browser sign-in when a pasted token is not enough for the MCP server. */
+  readonly oauth?: true;
+  /** Its licensed logo, a vendored mark, or a neutral lucide glyph when the service publishes none we may ship. */
+  readonly icon: { readonly image: string } | { readonly glyph: LucideIcon } | { readonly logo: keyof typeof APP_LOGOS };
   readonly description: LocaleKey;
   /** What signing in grants, and who owns the service's own approvals. Shown on the card and on the server's row. */
   readonly notice: LocaleKey;
@@ -52,6 +56,69 @@ export const HINDSIGHT_SIGN_UP = "https://hindsight.ai/?utm_source=MausBot&utm_m
 /** The hosted MCP apps with a one-click card in Plugins. Adding one is adding a row: its card, Connect, Disconnect and
  * Bot access, its row in the MCP list, search, the Connected filter and the count all derive from this table. */
 export const HOSTED_MCP_APPS = [
+  {
+    id: "github",
+    label: "GitHub",
+    url: GITHUB_MCP_URL,
+    key: { url: "https://github.com/settings/personal-access-tokens" },
+    icon: { logo: "github" },
+    category: "Developer tools",
+    description: "githubMcp.description",
+    notice: "githubMcp.notice",
+    keywords: "github git pull requests issues repositories code commits branches gh cli token pat",
+  },
+  {
+    id: "vercel",
+    label: "Vercel",
+    url: VERCEL_MCP_URL,
+    key: { url: "https://vercel.com/account/tokens" },
+    oauth: true,
+    icon: { logo: "vercel" },
+    category: "Developer tools",
+    description: "vercelMcp.description",
+    notice: "vercelMcp.notice",
+    keywords: "vercel deploy deployment preview production project domains logs token",
+  },
+  {
+    id: "linear",
+    label: "Linear",
+    url: "https://mcp.linear.app/mcp",
+    icon: { logo: "linear" },
+    category: "Productivity",
+    description: "linearMcp.description",
+    notice: "linearMcp.notice",
+    keywords: "linear issues projects cycles teams tickets",
+  },
+  {
+    id: "notion",
+    label: "Notion",
+    url: "https://mcp.notion.com/mcp",
+    icon: { logo: "notion" },
+    category: "Productivity",
+    description: "notionMcp.description",
+    notice: "notionMcp.notice",
+    keywords: "notion pages databases wiki docs",
+  },
+  {
+    id: "figma",
+    label: "Figma",
+    url: "https://mcp.figma.com/mcp",
+    icon: { logo: "figma" },
+    category: "Productivity",
+    description: "figmaMcp.description",
+    notice: "figmaMcp.notice",
+    keywords: "figma design files frames components",
+  },
+  {
+    id: "supabase",
+    label: "Supabase",
+    url: "https://mcp.supabase.com/mcp",
+    icon: { logo: "supabase" },
+    category: "Developer tools",
+    description: "supabaseMcp.description",
+    notice: "supabaseMcp.notice",
+    keywords: "supabase postgres database sql projects auth storage",
+  },
   // AdPlug, Poppy and Hindsight are partners: AdPlug's all-platforms card leads the list. AdPlug supplies its logo for its cards
   // (src/assets/adplug/README.md); each is one of its hosted MCP endpoints, and the others sit at the end of the table.
   {
@@ -304,9 +371,10 @@ export const HOSTED_KEY_HEADER = "Authorization";
 type HostedEntry = ServerAddress & { name?: string; enabled: boolean; auth?: "signed-in" | "needs-sign-in"; headerKeys?: readonly string[] };
 
 function activeEntry(app: HostedApp, server: HostedEntry): boolean {
-  return server.enabled && ("key" in app
-    ? server.headerKeys?.some(name => name.toLowerCase() === HOSTED_KEY_HEADER.toLowerCase()) === true
-    : server.auth === "signed-in");
+  if (!server.enabled) return false;
+  const keyed = server.headerKeys?.some(name => name.toLowerCase() === HOSTED_KEY_HEADER.toLowerCase()) === true;
+  if ("key" in app) return keyed || ("oauth" in app && server.auth === "signed-in");
+  return server.auth === "signed-in";
 }
 
 export function hostedEntry<T extends HostedEntry>(app: HostedApp, servers: readonly T[], signingIn?: string | null): T | undefined {

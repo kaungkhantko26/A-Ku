@@ -215,7 +215,7 @@ update's own row never raises it.
 reaches installs within the hour, and a bump that never ships would list a release nobody can get):
 
 ```sh
-gh release view v0.1.176 -R milind-soni/A Ku --json body,publishedAt > /tmp/release.json
+gh release view v0.1.176 -R kaungkhantko26/A-Ku --json body,publishedAt > /tmp/release.json
 jq -r .body /tmp/release.json > /tmp/notes.md
 node scripts/release-notes-feed.mjs 0.1.176 /tmp/notes.md --date "$(jq -r .publishedAt /tmp/release.json)"
 ```

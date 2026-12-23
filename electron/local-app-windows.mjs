@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { appFrameNavigationAllowed } from "./app-frame-guard.mjs";
+import { externalWebUrl } from "./app-permissions.mjs";
 import { validAppId } from "./app-link.mjs";
 import { chatLinkFrom } from "./chat-link.mjs";
 
@@ -123,14 +124,16 @@ export function installLocalAppWindows({
     }).catch(() => {});
 
     win.webContents.setWindowOpenHandler(({ url: target }) => {
-      if (/^https?:\/\//i.test(target)) void Promise.resolve(openExternal(target)).catch(() => {});
+      try { void Promise.resolve(openExternal(externalWebUrl(target))).catch(() => {}); } catch {}
       return { action: "deny" };
     });
     // The window only ever shows its own app's page: anything else is refused, and a web link goes to the browser.
     const guardNavigation = (event, target) => {
       if (target === url) return;
       event.preventDefault();
-      if (/^https?:\/\//i.test(target) && originOf(target) !== origin) void Promise.resolve(openExternal(target)).catch(() => {});
+      if (originOf(target) !== origin) {
+        try { void Promise.resolve(openExternal(externalWebUrl(target))).catch(() => {}); } catch {}
+      }
       log(`app window: blocked navigation to ${originOf(target) ?? "an invalid address"}`);
     };
     win.webContents.on("will-navigate", guardNavigation);

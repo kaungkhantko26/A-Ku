@@ -7,6 +7,7 @@ import {
   TEAM_LIBRARY_RAW_ROOT,
   fetchGithubTeam,
   fetchLibraryTeam,
+  fetchTeamCatalog,
   githubManifestUrls,
   libraryTeamRoles,
   parseTeamCatalog,
@@ -57,7 +58,7 @@ function response(value: unknown, status = 200): Response {
 describe("team library", () => {
   it("validates catalog paths and adds the trusted repository URL", () => {
     const parsed = parseTeamCatalog(catalog);
-    expect(parsed.repositoryUrl).toBe("https://github.com/milind-soni/openmausbot-teams");
+    expect(parsed.repositoryUrl).toBe("https://github.com/kaungkhantko26/A-Ku");
     expect(parsed.teams[0]).toMatchObject({ slug: "engineering", members: 1 });
 
     const unsafe = structuredClone(catalog);
@@ -115,6 +116,16 @@ describe("team library", () => {
     if (loaded.format !== "openmaus.team") throw new Error("expected a legacy team");
     expect(loaded.team.name).toBe("Engineering");
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns an empty catalog when the templates repository is private or missing", async () => {
+    for (const status of [401, 403, 404]) {
+      const fetcher = vi.fn(async () => response({}, status)) as unknown as typeof fetch;
+      await expect(fetchTeamCatalog(fetcher)).resolves.toMatchObject({
+        repositoryUrl: "https://github.com/kaungkhantko26/A-Ku",
+        teams: [],
+      });
+    }
   });
 
   it("normalizes public GitHub repository, blob, and raw links", () => {

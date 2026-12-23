@@ -660,5 +660,6 @@
   "settings.cleaner.clean": "ကက်ရှ် ရှင်းလင်းရန်",
   "settings.cleaner.busy": "ရှင်းလင်းနေသည်…",
   "settings.cleaner.done": "{size} လွတ်သွားပါပြီ",
-  "settings.cleaner.scan": "သိုလှောင်မှု စစ်ဆေးရန်"
+  "settings.cleaner.scan": "သိုလှောင်မှု စစ်ဆေးရန်",
+  "vercelMcp.description": "သင့်ကိုယ်ပိုင် Vercel အကောင့်ကို A Ku နှင့် ချိတ်ဆက်ပါ။"
 }

@@ -1,5 +1,9 @@
 # Releasing
 
+## Current A Ku desktop releases
+
+`main` is the only permanent branch. The Mac installer and Windows installer workflows build pull requests and publish assets after changes merge into `main`. Pages serves `/website/` from `main`. Temporary PR branches are deleted after merging. Current personal builds are ad-hoc signed on macOS and unsigned on Windows; Developer ID notarization and a verified Windows publisher are not configured. The remaining release-platform material below describes inherited tooling and does not establish that those services or signing credentials exist in this fork.
+
 For a normal release, run **Actions → Prepare next release → Run workflow** and
 choose a patch, minor, or custom version. It opens a tiny version-bump PR;
 merging that PR automatically starts **Release** and assembles a draft from the
@@ -130,16 +134,13 @@ to one side's steps belongs in the other too.
 
 ## Updater migration invariant
 
-`app-update.yml` is baked into every packaged desktop app. Builds through
-0.1.46 point to `milind-soni/openmausbot-releases`; newer builds point to
-`milind-soni/A Ku`. For that reason:
+`app-update.yml` is baked into every packaged desktop app and points at
+`kaungkhantko26/A-Ku`. This repository is public, so the updater can read release metadata without a token; the update UI also offers
+https://github.com/kaungkhantko26/A-Ku/releases.
 
-1. Every new release is published byte-for-byte to both repositories during
-   the bridge period.
-2. `openmausbot-releases` must stay public. Do not delete its final bridge
-   release, feeds, or assets.
-3. README and docs downloads point at the canonical repo, while the legacy
-   mirror exists only for installed updater clients and historical releases.
+1. Publish `latest.yml` / `latest-mac.yml` with every desktop release.
+2. Keep download links in the README and docs pointed at this repository.
+3. Do not embed a GitHub token in the packaged app.
 
 The npm package is published separately and its versioned `.tgz` is attached
 only to the canonical release. It is not a desktop updater artifact; the

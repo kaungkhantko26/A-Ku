@@ -27,3 +27,7 @@ name, a type, an extracted function, one shared helper. A rule ("never X",
 rule that guards correctness; fix the code.
 
 More specific `AGENTS.md` files override this note within their directories.
+
+## Repository workflow
+
+`main` is the only permanent branch. Use one temporary `codex/` branch for a focused pull request, run required checks, merge into `main`, and delete the temporary branch afterward. Do not create separate long-lived website or release branches. GitHub Pages publishes `/website/` from `main`; release workflows also build from `main`. Preserve required branch checks. Archived pre-consolidation branch tips are tags under `archive/2026-12-24/`.

@@ -19,7 +19,7 @@ const TOKEN = "t0ken-of-the-registry";
 const CODE = "ABCD-1234-EFGH";
 const BOX_PASSED = '{"box":"bwrap","total":31,"passed":31,"failed":[],"results":[{"id":"config-hidden","ok":true},{"id":"messages-db-hidden","ok":true}]}';
 const BOX_FAILED = '{"box":"bwrap","total":31,"passed":30,"failed":["config-hidden"],"results":[{"id":"config-hidden","ok":false}]}';
-const FILES = "https://raw.githubusercontent.com/milind-soni/OpenMausBot";
+const FILES = "https://raw.githubusercontent.com/kaungkhantko26/A-Ku";
 const SOURCE = `${FILES}/v0.1.151`;
 const REAL_TOOLS = ["sed", "awk", "grep", "cat", "head", "tail", "tr", "sort", "cut", "mkdir", "mktemp", "chmod", "chown", "mv", "rm", "dirname", "sh", "stat", "install", "find"];
 
@@ -296,7 +296,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
 
   it("installs only as root, and only once every check passes", () => {
     const user = run(["--domain", "maus.example.com"], { env: { FAKE_UID: "1000" } });
-    expect(user.stderr).toContain("Please run this as root: put sudo before sh, like this: curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com");
+    expect(user.stderr).toContain("Please run this as root: put sudo before sh, like this: curl -fsSL https://raw.githubusercontent.com/kaungkhantko26/A-Ku/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com");
     expect(user.calls).toEqual([]);
     const small = run(["--domain", "maus.example.com"], { env: { FAKE_CPUS: "1" } });
     expect(small.status).toBe(1);
@@ -376,8 +376,8 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
   it("reads the newest release without a token, and sends one only when a test run's OMB_INSTALL_GITHUB_TOKEN gives it, never on a command line", () => {
     const stdin = (dir: string) => (existsSync(join(dir, "calls.log.stdin")) ? readFileSync(join(dir, "calls.log.stdin"), "utf8") : "");
     const lookups = (result: { calls: string[] }) => result.calls.filter((call) => call.includes("releases/latest"));
-    const PLAIN = "curl -fsS --max-time 15 https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest";
-    const WITH_TOKEN = "curl -K - -fsS --max-time 15 https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest";
+    const PLAIN = "curl -fsS --max-time 15 https://api.github.com/repos/kaungkhantko26/A-Ku/releases/latest";
+    const WITH_TOKEN = "curl -K - -fsS --max-time 15 https://api.github.com/repos/kaungkhantko26/A-Ku/releases/latest";
     const plain = run(["--check", "--domain", "maus.example.com"]);
     expect(plain.stdout).toContain("  ok    version: v0.1.151, the newest release");
     expect(lookups(plain)).toEqual([PLAIN]);
@@ -399,13 +399,13 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
 
   it("says GitHub's limit can take an hour to reset, and how to name a release instead, when the newest release cannot be read", () => {
     const result = run(["--check", "--domain", "maus.example.com"], { env: { FAKE_RELEASE: "" } });
-    expect(result.fixes).toContain("The newest MausBot release could not be read from api.github.com. GitHub limits how often one address may ask, and that limit can take up to an hour to reset. To install now, name a release yourself (see github.com/milind-soni/OpenMausBot/releases): ... | sudo OMB_INSTALL_IMAGE=ghcr.io/milind-soni/openmausbot:vX.Y.Z sh -s -- <the same options>. Otherwise check this server's outbound HTTPS and run this again later.");
+    expect(result.fixes).toContain("The newest MausBot release could not be read from api.github.com. GitHub limits how often one address may ask, and that limit can take up to an hour to reset. To install now, name a release yourself (see github.com/kaungkhantko26/A-Ku/releases): ... | sudo OMB_INSTALL_IMAGE=ghcr.io/milind-soni/openmausbot:vX.Y.Z sh -s -- <the same options>. Otherwise check this server's outbound HTTPS and run this again later.");
   });
 
   it.each(['abc"def', "abc def", "abc\ndef", "abc\\def", "abc-def"])("never puts a token with anything but letters, digits and _ into curl's config (%j)", (bad) => {
     const result = run(["--check", "--domain", "maus.example.com"], { env: { OMB_INSTALL_GITHUB_TOKEN: bad } });
     expect(result.stdout).toContain("  ok    version: v0.1.151, the newest release");
-    expect(result.calls.filter((call) => call.includes("releases/latest"))).toEqual(["curl -fsS --max-time 15 https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest"]);
+    expect(result.calls.filter((call) => call.includes("releases/latest"))).toEqual(["curl -fsS --max-time 15 https://api.github.com/repos/kaungkhantko26/A-Ku/releases/latest"]);
     expect(existsSync(join(result.dir, "calls.log.stdin")) ? readFileSync(join(result.dir, "calls.log.stdin"), "utf8") : "").not.toContain(bad);
   });
 

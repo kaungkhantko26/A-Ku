@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { addTalkPanel } from "./talk-panel.mjs";
+import { externalWebUrl } from "./app-permissions.mjs";
 
 /** The input's first size, before its page says how big it is; `gap` from what was pointed at, `margin` inside the
  * work area, and the most the page may ask for. The page draws its own shadow inside `inset` on every side. */
@@ -61,10 +62,9 @@ export function cardBounds(anchor, displays, size = POINT_CARD, side = null) {
  */
 const webLink = (link) => {
   try {
-    const parsed = new URL(link);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    return externalWebUrl(link);
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -172,8 +172,8 @@ export function createPointCard({ BrowserWindow, screen, url, cloud = false, act
     // Electron/macOS: skipTransformProcessType keeps the Dock icon.
     target.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
     // A web link in a reply opens in the person's browser; the page itself never goes anywhere.
-    contents.setWindowOpenHandler(({ url: link }) => { if (webLink(link)) openExternal(link); return { action: "deny" }; });
-    contents.on("will-navigate", (event, link) => { event.preventDefault(); if (webLink(link)) openExternal(link); });
+    contents.setWindowOpenHandler(({ url: link }) => { const safe = webLink(link); if (safe) openExternal(safe); return { action: "deny" }; });
+    contents.on("will-navigate", (event, link) => { event.preventDefault(); const safe = webLink(link); if (safe) openExternal(safe); });
     if (cloud) contents.on("will-redirect", event => event.preventDefault());
     contents.on("did-start-loading", () => {
       if (win !== target) return;

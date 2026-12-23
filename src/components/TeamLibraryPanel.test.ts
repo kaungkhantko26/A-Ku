@@ -23,4 +23,9 @@ describe("TeamLibraryPanel", () => {
     expect(source).toMatch(/previewImport\(\{ url: link \}\)/);
     expect(source).toMatch(/addImport\(\{ url: from\.link \}, dispatch\)/);
   });
+
+  it("opens this app's repository from Community repo", () => {
+    expect(source).toContain("COMMUNITY_REPOSITORY_URL");
+    expect(source).toContain("catalog?.repositoryUrl || COMMUNITY_REPOSITORY_URL");
+  });
 });

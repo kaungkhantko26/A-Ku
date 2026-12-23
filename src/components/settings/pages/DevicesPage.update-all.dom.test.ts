@@ -163,6 +163,7 @@ describe("Update all on the Devices page", () => {
     expect(updateAll.survey).toHaveBeenLastCalledWith(true);
     const dialog = $('[role="alertdialog"]')!;
     expect(dialog.querySelector("h2")?.textContent).toBe("Update 2 machines?");
+    expect(dialog.querySelector("[data-releases-link]")?.textContent).toBe("Releases");
     expect(dialog.textContent).toContain("A bot is answering in 1 chat right now.");
     const rows = $$("[data-update-all-row]").map((row) => [...row.querySelectorAll('[role="cell"]')].map((cell) => cell.textContent));
     expect(rows).toEqual([["Hetzner box", "0.1.170 → 0.1.175"], ["This computer", "This app, to 0.1.182 · restarts last"]]);

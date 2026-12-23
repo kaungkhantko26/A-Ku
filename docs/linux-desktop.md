@@ -50,7 +50,7 @@ Requirements for building from source:
 
 ```sh
 git clone https://github.com/kaungkhantko26/A-Ku.git
-cd A Ku
+cd A-Ku
 corepack enable
 pnpm install --frozen-lockfile
 pnpm package:linux

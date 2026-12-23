@@ -6,6 +6,7 @@ import type { Device } from "@/lib/devices";
 import { t } from "@/lib/i18n";
 import { planUpdateAll, progressText, rowFor, useUpdateAll, type UpdateAllLine, type UpdateAllPlan } from "@/lib/update-all";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { ReleasesLink } from "../ReleasesLink";
 
 let askWhenShown = false;
 
@@ -92,6 +93,7 @@ export function UpdateAllDialog({ open, plan, checking, onCancel, onConfirm }: {
       confirmLabel={checking ? t("common.checking") : t("devicesPage.updateAll.confirm")} onCancel={onCancel} onConfirm={onConfirm}
       body={<span data-update-all-dialog="" className="flex flex-col gap-3">
         <span>{[t("devicesPage.updateAll.waitsBody"), busy, plan.engineIds.length ? t("devicesPage.updateAll.enginesNote") : ""].filter(Boolean).join(" ")}</span>
+        <ReleasesLink className="ui-button ui-button-sm self-start" />
         <MachineTable lines={plan.updating} />
         <SkippedList lines={plan.skipped} />
       </span>} />

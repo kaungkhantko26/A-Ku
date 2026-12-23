@@ -213,7 +213,7 @@ licence stays until its 14-day grace ends. To remove a licence, delete
 By hand, on any system with Docker:
 
 ```sh
-git clone https://github.com/kaungkhantko26/A-Ku && cd A Ku/deploy
+git clone https://github.com/kaungkhantko26/A-Ku && cd A-Ku/deploy
 cp .env.example .env                          # set DOMAIN (and ENGINES)
 docker compose pull omb && docker compose up -d
 docker compose exec omb openmausbot pair      # Link https://<DOMAIN>/pair#code=…
@@ -589,7 +589,7 @@ Requirements: Docker with Compose, a DNS name pointing at the machine, and
 ports 80/443 open.
 
 ```sh
-git clone https://github.com/kaungkhantko26/A-Ku && cd A Ku/deploy
+git clone https://github.com/kaungkhantko26/A-Ku && cd A-Ku/deploy
 cp .env.example .env            # set DOMAIN
 docker compose pull omb && docker compose up -d
 ```
@@ -888,7 +888,7 @@ Requirements: Node 24+, pnpm, and at least one agent CLI installed and
 signed in on the server.
 
 ```sh
-git clone https://github.com/kaungkhantko26/A-Ku && cd A Ku
+git clone https://github.com/kaungkhantko26/A-Ku && cd A-Ku
 pnpm install
 
 # choose where data lives and start the server
