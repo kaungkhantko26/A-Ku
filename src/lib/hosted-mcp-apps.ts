@@ -55,6 +55,17 @@ export const HOSTED_MCP_APPS = [
   // AdPlug, Poppy and Hindsight are partners: AdPlug's all-platforms card leads the list. AdPlug supplies its logo for its cards
   // (src/assets/adplug/README.md); each is one of its hosted MCP endpoints, and the others sit at the end of the table.
   {
+    id: "vercel",
+    label: "Vercel",
+    url: "https://mcp.vercel.com",
+    icon: { glyph: Blocks },
+    description: "vercel.description",
+    notice: "vercel.notice",
+    keywords: "vercel website deploy deployment hosting preview domain frontend",
+    category: "developer tools",
+    signUp: "https://vercel.com/signup",
+  },
+  {
     id: "adplug",
     label: "AdPlug Ads",
     partner: true,
