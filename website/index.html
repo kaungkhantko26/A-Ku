@@ -14,7 +14,7 @@
   <meta property="og:image" content="assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=interactive-20261224" />
+  <link rel="stylesheet" href="styles.css?v=swarm-20261224" />
   <script>
     (function () {
       try {
@@ -798,6 +798,9 @@
   </footer>
 
   <button type="button" class="back-top" id="backTop" hidden aria-label="Back to top">↑ Back to top</button>
+  <canvas id="cursorSwarm" class="cursor-swarm" aria-hidden="true" hidden></canvas>
+  <button type="button" id="motionToggle" class="motion-toggle" aria-label="Animated effects" aria-pressed="true" hidden>Pause effects</button>
+  <script src="swarm.js?v=1" defer></script>
   <script src="app.js?v=interactive-20261224"></script>
   <script src="releases.js?v=1" defer></script>
 </body>
