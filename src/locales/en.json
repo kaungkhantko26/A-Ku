@@ -14745,6 +14745,6 @@
   "chatMode.chat": "ChatGPT Chat",
   "chatMode.agentHint": "Files, commands and tools",
   "chatMode.chatHint": "Conversation only · no actions",
-  "vercel.description": "Connect Vercel to manage projects, deploy websites and inspect deployment logs.",
+  "vercel.description": "Link your own Vercel account to A Ku. Access follows the permissions you approve.",
   "vercel.notice": "Sign in with Vercel in your browser. Your Vercel account permissions and plan apply. Review the target project before publishing."
 }
