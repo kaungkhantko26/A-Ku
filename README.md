@@ -1,51 +1,62 @@
-# A Ku
+<p align="center"><img src="build/icon-1024.png" width="104" alt="A Ku octopus icon"></p>
+<p align="center"><img src="docs/assets/aku-banner.svg" width="820" alt="A Ku — Your AI workspace, your choice of provider"></p>
+<p align="center"><a href="https://github.com/kaungkhantko26/A-Ku/releases/latest">Download A Ku</a> · <a href="https://kaungkhantko26.github.io/A-Ku/website/">Website</a> · <a href="https://github.com/kaungkhantko26/A-Ku/releases">Changelog</a> · <a href="https://github.com/kaungkhantko26/A-Ku/issues">Report an issue</a></p>
 
-A personal, local-first AI desktop workspace by [kaungkhantko26](https://github.com/kaungkhantko26).
+A Ku is a personal AI desktop workspace maintained by [kaungkhantko26](https://github.com/kaungkhantko26). Bring your own supported AI account, give each bot a purpose, and keep conversations and workspace files organized on your computer.
 
-Connect your own ChatGPT Chat, Codex Agent, Claude, OpenCode, Meta Model API/Muse Code and other supported providers in **Settings → AI**. Provider sign-in uses each provider's official authorization flow. A Ku does not require a MausBot Cloud subscription, and the personal desktop build does not show upstream cloud-account or billing offers.
+## What you can do
 
-The built-in A Ku assistant uses the A Ku icon and identity. Existing default assistants named MausBot are renamed on startup, without losing their conversations or overwriting custom names. Burmese is available as မြန်မာ; common controls are translated and other text falls back to English.
+| Feature | What it provides |
+| --- | --- |
+| Choose your AI | ChatGPT Chat, Codex Agent, Claude, OpenCode and other supported providers. Account access and model availability depend on the provider. |
+| Separate chat and agent modes | ChatGPT Chat is tool-free; Codex Agent can use the configured file, command and computer capabilities. |
+| Personal bots | Custom identities, animated mascots, skills, memory and routines. |
+| Connect your tools | Local MCP integration and supported connected apps, with per-bot access controls. |
+| English and Burmese | Burmese controls with English fallback for untranslated text. |
+| Desktop maintenance | Shared Mac/Windows startup screen and an app-scoped cache cleaner in Settings → Data. |
 
-## Personal chat modes
+## Install and update
 
-The model menu has separate **Codex Agent** and **ChatGPT Chat** choices. Codex keeps its file, command and tool capabilities. ChatGPT Chat uses the separately authorized ChatGPT account and Responses API with no tools, terminal, computer control or bot delegation. Existing native Codex bot selections are preserved. Account-specific model availability and provider limits still apply.
+Get installers from [GitHub Releases](https://github.com/kaungkhantko26/A-Ku/releases/latest). Choose the macOS DMG for your processor or the Windows x64 installer. Release assets appear after their platform build succeeds.
 
-The personal desktop sidebar shows the A Ku assistant and bot list, with search/create controls and account/connect-app controls. Inbox, Everyone, Recent conversations and Main thread rows are hidden; existing conversations remain stored.
+In-app updates are manual by default: check for updates, download, then choose to install. A source change is available in an installer only after a new release is published.
 
-### Consumer Muse account
+**Signing status:** current personal builds do not have a verified Windows publisher or Apple Developer ID notarization. macOS builds use an ad-hoc resource signature. These builds may be refused by operating-system security checks; a successful CI build does not establish publisher trust.
 
-The personal assistant at [muse.ai](https://muse.ai) is separate from Meta Model API and Muse Code. A Ku currently has no consumer Muse account connection or ability to receive replies from that assistant. The published [Muse Connector Platform](https://platform.muse.ai/docs) documents Muse calling external services, rather than external applications calling a personal Muse conversation. A supported authorization and messaging API is required to add this provider.
+## Privacy and storage
 
-## Development
+Workspace data defaults to `~/.aku`. Cloud AI providers receive the prompts and attachments sent to them; local storage does not make cloud inference private or offline. Review the provider's data policy before sending sensitive material. Saved credentials use the app's existing platform protection where available.
 
-Requires Node 24 or newer, pnpm 10.33.0, and Xcode for macOS native helpers.
+The storage cleaner measures and clears only A Ku's interface HTTP cache. It preserves cookies, sign-ins, chats, bots, settings and uploaded attachments. The separate attachment deletion control can remove saved uploads and is labeled independently.
+
+A Ku's personal build does not require an upstream cloud subscription. A remote MCP relay requires its own deployment. Consumer Muse account messaging is not supported; Muse Code and Meta API integrations are separate products.
+
+## Develop
+
+Requires Node.js 24+, pnpm 10.33.0 and, for macOS native helpers, Xcode.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
+```
+
+Run the desktop shell in a second terminal:
+
+```sh
 pnpm dev:desktop
 ```
 
-## macOS build
-
 ```sh
-OPENMAUSBOT_CUA_ARCHES=arm64 OPENMAUSBOT_CUA_ARCHES_PARTIAL=1 CSC_IDENTITY_AUTO_DISCOVERY=false pnpm package:mac
+pnpm typecheck
+pnpm test
 ```
 
-Installers appear in `release/`. Local builds are unsigned and not notarized. Desktop widgets need an Apple team signature and App Group. Runtime components are pinned and verified by the packaging scripts. Workspace data defaults to `~/.aku`.
+Read [verification guidance](docs/verification/README.md) before testing server changes. Use an isolated fixture rather than a personal workspace. Platform packaging and release automation live in [.github/workflows](.github/workflows).
 
-A Ku retains the macOS Keychain for saved credential protection. An unsigned build may ask for Keychain access after an update.
+## Local MCP
+
+Open **Settings → Import & export → A Ku MCP**, then copy the configuration into a compatible client. Keep A Ku running and recopy the configuration if you move the installed app.
 
 ## Attribution
 
 A Ku is derived from [OpenMausBot by Milind Soni](https://github.com/milind-soni/OpenMausBot), under Apache-2.0. Original copyright, LICENSE, NOTICE, and third-party notices remain applicable. The separately licensed enterprise module is not included. A Ku is an independent personal fork; its branding does not imply ownership of upstream code or provider services.
-
-## Local A Ku MCP
-
-In **Settings → Import & export → A Ku MCP**, copy the configuration into Claude Desktop or Cursor's MCP settings. The server is named `a-ku`, runs from the installed app, and connects only to A Ku's local workspace. Keep A Ku open. Recopy the configuration after moving the app to another folder.
-
-The personal build no longer registers automatically with the upstream hosted MCP/connected-apps relay. A public MCP URL needs an independently deployed relay and domain; changing the displayed hostname cannot create that service. Existing own-key connections remain available. A relay can be explicitly configured for self-hosting.
-
-## Windows installer
-
-GitHub Actions → **Windows installer** builds the Windows x64 `.exe` on pushes to `main`, pull requests, or a manual run. Download **A-Ku-Windows-x64** from a successful run and extract the installer. Windows builds are unsigned and may show an unknown-publisher prompt. A successful Windows build is required before distributing the installer.

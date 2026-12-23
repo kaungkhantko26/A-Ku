@@ -498,6 +498,7 @@ const bridge = {
   openFolder: (folderPath) => ipcRenderer.invoke("desktop:open-folder", folderPath),
   openHtmlInBrowser: (source, name) => invokeWithPlainError("desktop:open-html", source, name),
   // This app's own logs folder (server.log, desktop-crashes.log, updater.log); the page names no path.
+  storageCache: (clean = false) => ipcRenderer.invoke("desktop:storage-cache", clean === true),
   openLogsFolder: () => ipcRenderer.invoke("desktop:open-logs"),
   alwaysOnHome: {
     state: () => ipcRenderer.invoke("always-on-home:state"),

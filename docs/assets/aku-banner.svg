@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="190" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+<title id="title">A Ku</title><desc id="desc">Your AI workspace, your choice of provider.</desc>
+<defs><linearGradient id="bg"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffe0e6"/></linearGradient></defs>
+<style>.orb{animation:drift 6s ease-in-out infinite;transform-origin:center}.second{animation-delay:-3s}@keyframes drift{50%{transform:translateY(-10px)}}@media(prefers-reduced-motion:reduce){.orb{animation:none}}</style>
+<rect width="820" height="190" rx="24" fill="url(#bg)"/>
+<circle class="orb" cx="730" cy="60" r="45" fill="#ef3340" opacity=".12"/><circle class="orb second" cx="90" cy="150" r="55" fill="#ef3340" opacity=".09"/>
+<text x="410" y="92" text-anchor="middle" fill="#bd1733" font-family="system-ui,Segoe UI,sans-serif" font-size="58" font-weight="750">A Ku</text>
+<text x="410" y="132" text-anchor="middle" fill="#713743" font-family="system-ui,Segoe UI,sans-serif" font-size="19">Your AI workspace, your choice of provider.</text></svg>
