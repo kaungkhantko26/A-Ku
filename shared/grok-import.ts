@@ -68,7 +68,7 @@ const SPLIT_LARGE = `Never write a file larger than 3.5 MB. If one document woul
 Put title, description and instructions in the first document only: the later documents carry the same bot name with those three fields empty, so no text is repeated or lost.
 `;
 
-export const GROK_EXPORT_PROMPT = `I'm moving to another assistant and need a complete, machine-readable copy of your setup. Do not change, pause or delete anything.
+export const GROK_EXPORT_PROMPT = `I'm moving to A Ku and need a complete, machine-readable copy of your setup. Do not change, pause or delete anything.
 
 Write one JSON document with exactly this shape, then save it as grok-bot-export-<your name>.json (your name in lowercase, spaces as hyphens): in my Downloads folder if you can write to my computer, otherwise in your workspace, and attach it to your reply. If you cannot attach files, put the whole document in a single \`\`\`json code block instead, or, when it is split into parts (see below), each part in its own \`\`\`json code block, at most 3.5 MB of them in one reply: when they don't fit, end the reply there, say how many parts are left, and send the next ones each time I write to you. Then tell me to save every reply that holds a part as its own file and choose all of those files together when I bring them back, so the parts come over as one Bot.
 
@@ -79,7 +79,7 @@ ${SPLIT_LARGE}`;
 
 /** Sent to one Bot instead of GROK_EXPORT_PROMPT to every Bot: it writes the same file for itself and each other Bot in the
  * account it can read, and names the Bots it could not read, which then get GROK_EXPORT_PROMPT. */
-export const GROK_EXPORT_ALL_PROMPT = `I'm moving to another assistant and need a complete, machine-readable copy of the setup of every Bot in my account: yours and each other Bot's you can read. Do not change, pause or delete anything.
+export const GROK_EXPORT_ALL_PROMPT = `I'm moving to A Ku and need a complete, machine-readable copy of the setup of every Bot in my account: yours and each other Bot's you can read. Do not change, pause or delete anything.
 
 For each Bot, write one JSON document with exactly the shape below, holding only that Bot, where "you" and "your" mean that Bot. Save each one as grok-bot-export-<that Bot's name>.json (the name in lowercase, spaces as hyphens; when two Bots would get the same file name, add the first 8 characters of each one's id after its name, in the document and in the file name): in my Downloads folder if you can write to my computer, otherwise in your workspace, and attach them all to your reply. If you cannot attach files, put each document in its own \`\`\`json code block instead, at most 3.5 MB of them in one reply, with all of one Bot's documents in the same reply: when they don't fit, end the reply there and send the rest in your next replies, so I can paste each reply on its own. A Bot whose documents together pass 3.5 MB fits in no reply: write no code blocks for it and name it at the end of your reply, so I can send it the message for one Bot.
 
@@ -653,7 +653,7 @@ export function grokMovePlan(bot: GrokBot, options: { timeZone?: string; takenSe
       category: "Imported",
       author: { name: "Grok Bot" },
       license: "See source",
-      outcomes: [clip(`${name} runs in OpenMausBot with your own engine and apps.`, 240)],
+      outcomes: [clip(`${name} runs in A Ku with your own engine and apps.`, 240)],
       setupMinutes: 5,
       requirements: { apps: [], capabilities: [] },
       team: { name: clip(name, 60) },

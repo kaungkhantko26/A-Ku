@@ -262,7 +262,7 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   useEffect(() => setImageFailed(false), [profile.avatarUrl]);
 
   if (bot.defaultBot && !bot.avatarUrl) {
-    return <img src="/app-icon.svg" alt={label ?? bot.name ?? "A Ku"} width={size} height={size} className="aku-mascot-image shrink-0 rounded-[22%]" />;
+    return <MausAvatar {...mascotProps} bodyId={bot.mascotBody && bot.mascotBody !== "cursor" ? bot.mascotBody : "circle"} color={bot.color} bodyColor={bot.mascotBodyColor || "#ffffff"} faceColor={bot.mascotFaceColor || "black"} material={bot.mascotMaterial || "matte"} size={size} label={label ?? bot.name ?? "A Ku"} kind="bot" />;
   }
 
   const outcome = resolveBotAvatarOutcome({
