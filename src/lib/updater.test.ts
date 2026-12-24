@@ -44,3 +44,10 @@ it("says the company connection's lines in the app's language, in order, and kee
   expect(connectionMessage({ message: "An older desktop's words." })).toBe("An older desktop's words.");
   expect(connectionMessage({ message: "Unknown.", messageCodes: ["somethingNew" as never] })).toBe("Unknown.");
 });
+
+it("does not suggest restarting for a signing identity mismatch", () => {
+  setLocale("en");
+  const message = updaterMessage({ status: "error", retryable: false, messageCode: "signing" });
+  expect(message).toContain("signing identity");
+  expect(message).not.toContain("Quit and reopen");
+});

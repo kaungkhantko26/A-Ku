@@ -54,7 +54,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
     <SettingRow title={title} subtitle={label}>
       <div className="flex items-center gap-2">
       <ReleasesLink />
-      <button
+      {s.messageCode !== "signing" && <button
         onClick={() => {
           if (s.status === "downloaded") return void updater.install();
           void updater.check();
@@ -78,7 +78,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
                   ? t("settings.updates.opening")
                   : t("settings.updates.restartingShort")
                 : t("settings.updates.check")}
-      </button>
+      </button>}
       </div>
     </SettingRow>
   );

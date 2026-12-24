@@ -1,5 +1,9 @@
 # Releasing
 
+## macOS native update eligibility
+
+Ad-hoc builds do not have a consistent Developer ID identity and cannot use the native in-app installation path. The updater checks the installed executable’s distribution identity before downloading; native Squirrel signature verification remains required and unchanged. Signature-identity failures are reported separately from checksum failures. Re-downloading or restarting does not repair an identity mismatch. A paid Apple Developer Program membership, a Developer ID Application certificate and correctly signed/notarized releases are needed for the normal distribution/update setup. Existing ad-hoc installs need a properly signed baseline install before future native updates can be relied on.
+
 ## Current A Ku desktop releases
 
 `main` is the only permanent branch. The Mac installer and Windows installer workflows build pull requests and publish assets after changes merge into `main`. Pages serves `/website/` from `main`. Temporary PR branches are deleted after merging. Current personal builds are ad-hoc signed on macOS and unsigned on Windows; Developer ID notarization and a verified Windows publisher are not configured. The remaining release-platform material below describes inherited tooling and does not establish that those services or signing credentials exist in this fork.

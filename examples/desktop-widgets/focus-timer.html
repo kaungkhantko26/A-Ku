@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Ku focus timer</title>
+<style>
+:root{color-scheme:light dark;font:14px system-ui,sans-serif;color:#461c27;background:#fff3f5}body{margin:0;padding:20px}h1{font-size:14px;font-weight:600}#time{font-size:56px;font-variant-numeric:tabular-nums;font-weight:700;margin:16px 0}button{border:1px solid #d74260;border-radius:10px;background:#d74260;color:#fff;padding:9px 15px;cursor:pointer}button+button{background:transparent;color:inherit}button:focus-visible{outline:3px solid #ec8a9d;outline-offset:3px}p{font-size:12px;opacity:.7}@media(prefers-color-scheme:dark){:root{color:#ffeef2;background:#29151d}}
+</style></head><body><h1>A Ku · Focus timer</h1><div id="time" role="timer" aria-live="off">25:00</div><button id="start">Start</button> <button id="reset">Reset</button><p>One task. Twenty-five minutes. Works offline.</p>
+<script>
+let remaining=25*60,end=0;
+try{const saved=JSON.parse(localStorage.getItem('focus')||'null');if(saved&&Number.isFinite(saved.remaining))remaining=Math.max(0,Math.min(saved.remaining,25*60));if(Number.isFinite(saved?.end))end=saved.end}catch{}
+const time=document.getElementById('time'),start=document.getElementById('start');
+function save(){try{localStorage.setItem('focus',JSON.stringify({remaining,end}))}catch{}}
+function draw(){if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));if(!remaining){end=0;save()}}time.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');start.textContent=end?'Pause':remaining?'Start':'Start again'}
+start.onclick=()=>{if(end){draw();end=0}else{if(!remaining)remaining=25*60;end=Date.now()+remaining*1000}save();draw()};document.getElementById('reset').onclick=()=>{remaining=25*60;end=0;save();draw()};draw();setInterval(draw,1000);
+</script></body></html>

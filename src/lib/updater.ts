@@ -13,6 +13,7 @@ export function useUpdaterState(): UpdaterState | null {
 
 const UPDATE_TEXT: Record<NonNullable<UpdaterState["messageCode"]>, LocaleKey> = {
   tls: "update.error.tls",
+  signing: "update.error.signing",
   integrity: "update.error.integrity",
   disk: "update.error.disk",
   permission: "update.error.permission",
@@ -34,7 +35,7 @@ export function updaterMessage(state: UpdaterState | null | undefined, { restart
   if (key === "native.update.installFailed" && params.timedOut === "true") params.reason = t("native.update.installTimedOut");
   const missing = key && [...t(key as LocaleKey).matchAll(/\{(\w+)\}/g)].some(([, name]) => !Object.hasOwn(params, name!));
   const text = key ? missing ? state.message : t(key as LocaleKey, params) : code ? t(code) : state.message;
-  return text && (key || code) && restart && state.status === "error" && state.retryable === false ? `${text} ${t("update.error.restartFirst")}` : text;
+  return text && (key || code) && restart && state.messageCode !== "signing" && state.status === "error" && state.retryable === false ? `${text} ${t("update.error.restartFirst")}` : text;
 }
 
 /** Restarts into the downloaded update (or, for a handed-off install, copies its command), as the update card's button does. */

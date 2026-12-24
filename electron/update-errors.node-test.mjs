@@ -76,3 +76,11 @@ test("actionable messages do not permit retrying failed native staging", async (
   assert.equal(downloads, 1);
   assert.equal(installs, 0);
 });
+
+test("native signing identity failures are distinct from damaged downloads", () => {
+  const message = "Code signature at URL file:///fixture/A%20Ku.app/ did not pass validation: code failed to satisfy specified code requirement(s)";
+  assert.match(updateErrorMessage(new Error(message)), /signing identity/);
+  assert.doesNotMatch(updateErrorMessage(new Error(message)), /Download a fresh installer/);
+  assert.equal(updateErrorNeedsPerson(new Error(message)), true);
+  assert.match(updateErrorMessage(Object.assign(new Error(message), { code: "ERR_UPDATER_CHECKSUM_MISMATCH" })), /failed verification/);
+});

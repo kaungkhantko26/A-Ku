@@ -461,6 +461,14 @@ const bridge = {
     }
     return () => chatLinkListeners.delete(cb);
   },
+  desktopWidgets: {
+    list: () => ipcRenderer.invoke("desktop-widgets:list"),
+    open: id => ipcRenderer.invoke("desktop-widgets:open", String(id)),
+    import: () => ipcRenderer.invoke("desktop-widgets:import"),
+    pin: (id, pinned) => ipcRenderer.invoke("desktop-widgets:pin", String(id), pinned === true),
+    close: id => ipcRenderer.invoke("desktop-widgets:close", String(id)),
+    remove: id => ipcRenderer.invoke("desktop-widgets:remove", String(id)),
+  },
   localApps: {
     openWindow: (id) => ipcRenderer.invoke("local-apps:open-window", id),
     openChat: (link) => ipcRenderer.invoke("local-apps:open-chat", link),

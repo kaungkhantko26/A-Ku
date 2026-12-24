@@ -141,3 +141,9 @@ describe("UpdateBanner", () => {
     expect(render({ status: "error", message: "boom" }, undefined, true)).toContain("Update failed");
   });
 });
+
+it("explains signing mismatches without suggesting a restart retry", () => {
+  const html = render({ status: "error", retryable: false, messageCode: "signing" });
+  expect(html).toContain("compatible signed release");
+  expect(html).not.toContain("Quit and reopen");
+});

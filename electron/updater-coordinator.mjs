@@ -44,7 +44,7 @@ export const QUIET_FAILURES_BEFORE_NOTICE = 3;
 export function createUpdaterCoordinator(
   updater,
   setState,
-  { handOffInstall = null, elevatedInstall = null, relaunch = null, nativeStaging = false } = {},
+  { handOffInstall = null, elevatedInstall = null, relaunch = null, nativeStaging = false, nativeSigningEligible = true } = {},
 ) {
   let checkOperation = null;
   let downloadedFiles = null;
@@ -89,7 +89,7 @@ export function createUpdaterCoordinator(
       setState({
         status: "error",
         retryable: false,
-        message: `${updateErrorMessage(error)} Quit and reopen A Ku before trying the update again.`,
+        message: updateErrorCode(error) === "signing" ? updateErrorMessage(error) : `${updateErrorMessage(error)} Quit and reopen A Ku before trying the update again.`,
         ...said(error),
       });
       return;
@@ -122,6 +122,12 @@ export function createUpdaterCoordinator(
   });
   updater.on("update-available", (info) => {
     quietFailures = 0;
+    if (nativeStaging && !nativeSigningEligible) {
+      recoveryRequired = true;
+      actionOwnsState = true;
+      setState({ status: "error", retryable: false, version: info?.version, message: UPDATE_TEXT.signing, messageCode: "signing" });
+      return;
+    }
     if (checkOperation?.recheck && !downloadOperation && !installOperation && !recoveryRequired && staged && isNewerVersion(info?.version, staged.version)) {
       download(Boolean(checkOperation.manual), {
         version: info?.version,
