@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DesktopWidgetsSection } from "../DesktopWidgetsSection";
 import { Globe } from "lucide-react";
 
 import type { PublishedApp, PublishedAppDeleteRefusal, PublishedAppsList } from "../../../shared/published-apps";
@@ -106,6 +107,7 @@ function AppsList() {
       </ToolPageHeader>
       <div className="min-h-0 flex-1 overflow-y-auto" data-published-apps={apps ? apps.length : "loading"}>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 p-4 sm:p-6">
+          <DesktopWidgetsSection />
           <LocalAppsSection place={state.cloudHome ? "cloud" : "computer"} alone={apps?.length === 0} />
           {!nothingYet && <section aria-labelledby="published-apps-title">
           <h2 id="published-apps-title" className={`${SECTION_TITLE} mb-3`}>{t("publishedApps.section.published")}</h2>

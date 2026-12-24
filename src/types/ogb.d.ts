@@ -470,6 +470,15 @@ const __APP_VERSION__: string;
       onChatLink?(cb: (link: string) => void): () => void;
       /** A saved app in a window of its own, on the server this window shows; true once it is open. `openChat` brings
        * the main window to a chat link (openmausbot://thread/…) from an app's own window. */
+      /** Offline desktop panels; only the trusted local shell may manage them. */
+      desktopWidgets?: {
+        list(): Promise<DesktopWidget[]>;
+        open(id: string): Promise<DesktopWidget[]>;
+        import(): Promise<DesktopWidget[]>;
+        pin(id: string, pinned: boolean): Promise<DesktopWidget[]>;
+        close(id: string): Promise<DesktopWidget[]>;
+        remove(id: string): Promise<DesktopWidget[]>;
+      };
       localApps?: {
         openWindow(id: string): Promise<boolean>;
         openChat(link: string): Promise<boolean>;
@@ -667,7 +676,7 @@ export interface UpdaterState {
   percent?: number;
   message?: string;
   /** `message` as a code the window words in its own language; absent when main has only the updater's own words */
-  messageCode?: "tls" | "integrity" | "disk" | "permission" | "busy" | "feed" | "network" | "prepareTimeout" | "slowRestart" | "unavailable";
+  messageCode?: "tls" | "signing" | "integrity" | "disk" | "permission" | "busy" | "feed" | "network" | "prepareTimeout" | "slowRestart" | "unavailable";
   /** Fixed native.update.* wording beside its English fallback, including elevated-install details. */
   messageKey?: string;
   messageParams?: Record<string, string>;
@@ -739,3 +748,11 @@ export type AndroidDeviceInput =
     }
   | { type: "key"; key: string; width?: number; height?: number }
   | { type: "text"; text: string; width?: number; height?: number };
+
+export interface DesktopWidget {
+  id: string;
+  name: string;
+  kind: "clock" | "notes" | "tasks" | "custom";
+  pinned: boolean;
+  open: boolean;
+}

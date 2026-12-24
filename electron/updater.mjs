@@ -15,6 +15,7 @@ import {
 import { canInstallElevated, installPackageElevated } from "./elevated-install.mjs";
 import { releaseSingleInstanceLock } from "./single-instance.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
+import { macUpdateSigningEligible } from "./mac-update-signing.mjs";
 import { UPDATE_TEXT } from "./update-errors.mjs";
 import { createUpdaterCoordinator } from "./updater-coordinator.mjs";
 import { createQuietInstall, installFailed, launchAfter, LOOK_EVERY_MS, updateSeen } from "./update-when-quiet.mjs";
@@ -336,6 +337,7 @@ export function startUpdater(signals = null, given = null) {
     elevatedInstall: elevated ? installDownloadedPackage : null,
     relaunch: elevated ? relaunchAfterInstall : null,
     nativeStaging: process.platform === "darwin",
+    nativeSigningEligible: process.platform !== "darwin" || macUpdateSigningEligible(app.getPath("exe")),
   });
   watchPowerResume();
   releaseOnQuit();

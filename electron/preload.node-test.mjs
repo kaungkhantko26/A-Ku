@@ -226,3 +226,9 @@ test("storage cleaner accepts only a boolean and cannot select other app files",
     ["desktop:storage-cache", false], ["desktop:storage-cache", false], ["desktop:storage-cache", true],
   ]);
 });
+
+test("desktop widget import cannot be given a file path by the page", async () => {
+  const before = invocations.length;
+  await exposed.api.desktopWidgets.import("/private/file.html");
+  assert.deepEqual(invocations.slice(before), [["desktop-widgets:import"]]);
+});

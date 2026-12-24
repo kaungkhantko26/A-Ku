@@ -13,6 +13,7 @@ A Ku is a personal AI desktop workspace maintained by [kaungkhantko26](https://g
 | Personal bots | Custom identities, animated mascots, skills, memory and routines. |
 | Connect your tools | Local MCP integration and supported connected apps, with per-bot access controls. |
 | English and Burmese | Burmese controls with English fallback for untranslated text. |
+| Desktop widgets | Floating clock, notes and checklist panels; import self-contained offline HTML/JavaScript widgets. [Guide](docs/desktop-widgets.md). |
 | Desktop maintenance | Shared Mac/Windows startup screen and an app-scoped cache cleaner in Settings → Data. |
 
 ## Install and update

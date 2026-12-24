@@ -926,3 +926,16 @@ test("the check-failure notice stays up while the next hourly check runs, and a 
   await h.coordinator.check(true);
   assert.deepEqual(h.states.slice(before).map((entry) => entry.status), ["checking", "idle"]);
 });
+
+test("ad-hoc Mac builds show signing requirements before downloading or installing", async () => {
+  const h = harness({ nativeStaging: true, nativeSigningEligible: false });
+  let downloads = 0, installs = 0;
+  h.updater.downloadUpdate = async () => { downloads++; return []; };
+  h.updater.quitAndInstall = () => { installs++; };
+  await found(h, { manual: true });
+  assert.equal(h.getState().messageCode, "signing");
+  assert.equal(h.getState().retryable, false);
+  assert.doesNotMatch(h.getState().message, /Quit and reopen/);
+  h.coordinator.install(); await h.coordinator.check(true);
+  assert.equal(downloads, 0); assert.equal(installs, 0);
+});

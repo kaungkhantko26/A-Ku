@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { UpdaterState } from "@/lib/updater";
 
 const fixture = vi.hoisted(() => ({ state: null as UpdaterState | null }));
-vi.mock("@/lib/updater", () => ({ useUpdaterState: () => fixture.state }));
+vi.mock("@/lib/updater", async original => ({ ...(await original<typeof import("@/lib/updater")>()), useUpdaterState: () => fixture.state }));
 import { UpdatesRow } from "./AppSettingsRows";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -29,4 +29,10 @@ it("shows this app's update where the desktop app answers, with no Download step
   expect(ready).toContain("A Ku 0.2.0 is ready. Restart the app to apply it.");
   expect(ready).toContain("Restart and install");
   expect(render({ status: "downloaded", version: "0.2.0", installMode: "handoff" })).toContain("A Ku 0.2.0 is ready. Install it in a terminal.");
+});
+
+it("does not offer quit-and-reopen for a signing identity failure", () => {
+  const html = render({ status: "error", retryable: false, messageCode: "signing" });
+  expect(html).toContain("compatible signed release");
+  expect(html).not.toContain("Quit and reopen");
 });
