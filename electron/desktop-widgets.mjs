@@ -70,6 +70,8 @@ export function installDesktopWidgets({ app, ipcMain, guard, BrowserWindow, sess
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     for (const event of ["will-navigate", "will-redirect", "will-frame-navigate"]) win.webContents.on(event, detail => detail.preventDefault());
     win.webContents.on("will-attach-webview", event => event.preventDefault());
+    // Imported code cannot veto the owner closing its widget.
+    win.webContents.on("will-prevent-unload", event => event.preventDefault());
     win.once("ready-to-show", () => { if (!win.isDestroyed()) win.show(); });
     win.on("close", () => {
       if (opened.get(id) === win) opened.delete(id);

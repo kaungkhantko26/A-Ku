@@ -62,6 +62,10 @@ if (!process.versions.electron) {
     assert.equal(await custom.webContents.executeJavaScript("document.body.dataset.probe"), "undefined|undefined");
     assert.equal(await custom.webContents.executeJavaScript("document.body.dataset.network"), "blocked");
     assert.equal(await custom.webContents.executeJavaScript("window.isSecureContext"), true);
+    await custom.webContents.executeJavaScript("window.onbeforeunload=()=>false;true");
+    call("close", call("list").find(row => row.kind === "custom").id);
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.equal(custom.isDestroyed(), true);
     writeFileSync(join(output, "receipt.json"), JSON.stringify({ passed: true, clock: true, notesReopen: true, tasks: true, customJavaScript: true, noBridge: true, networkBlocked: true }));
     console.log("PASS: real widget clock, persisted notes, checklist, custom JS, bridge isolation and network policy");
   } catch (error) { console.error(error); process.exitCode = 1; }

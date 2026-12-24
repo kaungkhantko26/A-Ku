@@ -54,7 +54,7 @@ test("widgets use isolated, sandboxed sessions with no preload or app permission
   let cancelled; session.webRequest.handler({ url: "https://example.com/" }, result => { cancelled = result.cancel; }); assert.equal(cancelled, true);
   const response = await session.protocol.handler({ url: win.url }); assert.equal(response.headers.get("Content-Security-Policy"), WIDGET_CSP);
   assert.match(await response.text(), /setInterval/); assert.deepEqual(win.popup(), { action: "deny" });
-  let prevented = 0; for (const name of ["will-navigate", "will-redirect", "will-frame-navigate", "will-attach-webview"]) win.webContents.emit(name, { preventDefault() { prevented++; } }); assert.equal(prevented, 4);
+  let prevented = 0; for (const name of ["will-navigate", "will-redirect", "will-frame-navigate", "will-attach-webview", "will-prevent-unload"]) win.webContents.emit(name, { preventDefault() { prevented++; } }); assert.equal(prevented, 5);
   assert.equal(f.guarded.length, 6); assert.throws(() => f.handlers.get("desktop-widgets:open")({}, "clock"), /Forbidden/);
   assert.throws(() => f.call("open", "../../secret"), /Unknown/);
 });
