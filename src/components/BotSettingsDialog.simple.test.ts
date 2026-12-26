@@ -1896,3 +1896,68 @@ describe("the hero while an input method is composing", () => {
     });
   }
 });
+
+describe("compact bot deletion", () => {
+  const deleteAction = (bot: Bot) => dialog(bot).nodes.find(node => typeof node.props.onDelete === "function");
+  const confirmation = (bot: Bot) => dialog(bot).nodes.find(node => node.type === ConfirmDialog)!;
+
+  it("asks before deleting and Cancel keeps the bot and editor", () => {
+    const bot = makeBot();
+    fixture.ownerOrAdmin = true;
+    fixture.storeState.bots = [bot];
+    const action = deleteAction(bot)!;
+    expect(action).toBeDefined();
+    (action.props.onDelete as () => void)();
+    const confirm = confirmation(bot);
+    expect(confirm.props.open).toBe(true);
+    expect(confirm.props.title).toContain("Scout");
+    expect(confirm.props.body).toContain("cannot be undone");
+    expect(confirm.props.layer).toBe("z-[80]");
+    expect(fixture.dispatch).not.toHaveBeenCalled();
+    (confirm.props.onCancel as () => void)();
+    expect(confirmation(bot).props.open).toBe(false);
+    expect(fixture.dispatch).not.toHaveBeenCalled();
+  });
+
+  it("dispatches deletion only after confirmation", () => {
+    const bot = makeBot();
+    fixture.ownerOrAdmin = true;
+    fixture.storeState.bots = [bot];
+    (deleteAction(bot)!.props.onDelete as () => void)();
+    (confirmation(bot).props.onConfirm as () => void)();
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "deleteBot", botId: bot.id });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleSettings", open: false });
+  });
+
+  it.each([false, null])("does not expose deletion without confirmed owner permissions (%s)", owner => {
+    fixture.ownerOrAdmin = owner;
+    expect(deleteAction(makeBot())).toBeUndefined();
+  });
+
+  it.each([{ defaultBot: {} }, { yourAccess: "view" as const }])("protects the helper and read-only bots (%j)", extra => {
+    fixture.ownerOrAdmin = true;
+    expect(deleteAction(makeBot(extra))).toBeUndefined();
+  });
+
+  it("does not delete when owner permission is lost during confirmation", () => {
+    const bot = makeBot();
+    fixture.ownerOrAdmin = true;
+    fixture.storeState.bots = [bot];
+    (deleteAction(bot)!.props.onDelete as () => void)();
+    fixture.ownerOrAdmin = false;
+    const confirm = confirmation(bot);
+    expect(confirm.props.open).toBe(false);
+    (confirm.props.onConfirm as () => void)();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "deleteBot", botId: bot.id });
+  });
+
+  it("rechecks protection if the bot changes while confirmation is open", () => {
+    const bot = makeBot();
+    fixture.ownerOrAdmin = true;
+    fixture.storeState.bots = [bot];
+    (deleteAction(bot)!.props.onDelete as () => void)();
+    fixture.storeState.bots = [{ ...bot, defaultBot: {} }];
+    (confirmation(bot).props.onConfirm as () => void)();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "deleteBot", botId: bot.id });
+  });
+});

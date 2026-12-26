@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
-import { setLocale } from "@/lib/i18n";
+import { loadLocale, setLocale } from "@/lib/i18n";
 
 const picker = vi.hoisted(() => ({ props: null as null | { contained?: boolean; setsBotModel?: boolean; bot?: Bot } }));
 vi.mock("./Avatar", () => ({ BotAvatar: () => null }));
@@ -48,4 +48,25 @@ it("saves the same selected shape and color when editing and preserves them on r
     expect(close).toHaveBeenCalledOnce();
     expect(save).toHaveBeenCalledOnce();
   } finally { await act(async () => root.unmount()); }
+});
+
+
+it.each(["en", "my"])("shows the delete action in %s without saving or deleting on its own", async language => {
+  await loadLocale(language);
+  const host = document.createElement("div"), root = createRoot(host);
+  const requestDelete = vi.fn(), save = vi.fn();
+  const bot = { id: "delete-fixture", name: "Disposable bot", color: "blue", description: "", soul: "", modelSelection: { instanceId: "claude", model: "sonnet" } } as Bot;
+  try {
+    await act(async () => root.render(createElement(CompactBotEditor, { bot, onSave: save, onClose: vi.fn(), onMore: vi.fn(), onDelete: requestDelete })));
+    const label = language === "my" ? "ဘော့ဖျက်ရန်" : "Delete bot";
+    const button = [...host.querySelectorAll("button")].find(candidate => candidate.textContent === label);
+    expect(button).toBeDefined();
+    expect(requestDelete).not.toHaveBeenCalled();
+    await act(async () => button!.click());
+    expect(requestDelete).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    setLocale("en");
+  }
 });
