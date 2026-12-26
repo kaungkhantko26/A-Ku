@@ -680,5 +680,6 @@
   "native.desktopWidgets.fileError": "1 MB အထိ ပုံမှန် HTML ဖိုင်ကို ရွေးပါ။",
   "native.desktopWidgets.remove": "ဖယ်ရှားရန်",
   "native.desktopWidgets.storageError": "ဤစက်တွင် မသိမ်းဆည်းနိုင်ပါ",
-  "native.desktopWidgets.readError": "ဝစ်ဂျက် ဆက်တင်များကို မဖတ်နိုင်ပါ။ သိမ်းထားသော ဝစ်ဂျက်ဖိုင်များကို ထိန်းသိမ်းထားပါသည်။"
+  "native.desktopWidgets.readError": "ဝစ်ဂျက် ဆက်တင်များကို မဖတ်နိုင်ပါ။ သိမ်းထားသော ဝစ်ဂျက်ဖိုင်များကို ထိန်းသိမ်းထားပါသည်။",
+  "chat.rescue.localWaiting": "{bot} သည် {ai} ကို စောင့်နေသည်။ မော်ဒယ်ဖွင့်ခြင်း သို့မဟုတ် စကားဝိုင်းအကြောင်းအရာကို လုပ်ဆောင်ခြင်းသည် အချိန်အနည်းငယ် ကြာနိုင်သည်။"
 }

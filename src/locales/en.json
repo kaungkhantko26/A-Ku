@@ -14788,5 +14788,6 @@
   "native.desktopWidgets.fileError": "Choose a regular HTML file up to 1 MB.",
   "native.desktopWidgets.remove": "Remove",
   "native.desktopWidgets.storageError": "Could not save on this device",
-  "native.desktopWidgets.readError": "Widget settings could not be read. Your saved widget files have been kept."
+  "native.desktopWidgets.readError": "Widget settings could not be read. Your saved widget files have been kept.",
+  "chat.rescue.localWaiting": "{bot} is waiting for {ai}. Model loading or context processing can take time."
 }

@@ -41,8 +41,8 @@ function Pickers() {
   useAiSwitch({ bot: bot(true), threadId: "thread-1", contained: true, dispatch: vi.fn(), setOpen: opened.panel });
   return null;
 }
-function render(message: Message, options: { busy?: boolean; turnStartedAt?: number; groups?: unknown[] } = {}) {
-  const value = { state: { bots: [bot(options.busy ?? true, options.turnStartedAt)], instances: [engine], groups: options.groups ?? [] }, dispatch } as never;
+function render(message: Message, options: { busy?: boolean; turnStartedAt?: number; groups?: unknown[]; local?: boolean } = {}) {
+  const value = { state: { bots: [bot(options.busy ?? true, options.turnStartedAt)], instances: [{ ...engine, ...(options.local ? { snapshot: { state: "available", billing: "local" } } : {}) }], groups: options.groups ?? [] }, dispatch } as never;
   act(() => root.render(createElement(StoreContext.Provider, { value }, createElement(Pickers), createElement(StatusActivityRow, { message }))));
 }
 const button = (label: string) => Array.from(host.querySelectorAll("button")).find((candidate) => candidate.textContent === label);
@@ -162,5 +162,22 @@ describe("a notice that signing in fixes", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
     render(notice("notice: continuing on Codex while Claude is signed out"));
     expect(button("Sign in")).toBeUndefined();
+  });
+});
+
+
+describe("local model waiting notice", () => {
+  it("explains loading/context delay without selling a subscription", () => {
+    render(row(), { local: true });
+    expect(host.textContent).toContain("Model loading or context processing can take time.");
+    expect(button("Connect your subscription")).toBeUndefined();
+    expect(button("Switch AI")).toBeDefined();
+  });
+
+  it("keeps the ended-turn message truthful", () => {
+    render(row({ ...rescue, over: true }), { local: true });
+    expect(host.textContent).toContain("didn't hear back");
+    expect(host.textContent).not.toContain("Model loading");
+    expect(host.querySelector("button")).toBeNull();
   });
 });

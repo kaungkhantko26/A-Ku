@@ -1,3 +1,4 @@
+import { FAST_CODING_CONTEXT, fastCodingTurn, isFastCodingModel } from "./local-fast-coding.ts";
 import { isIP } from "node:net";
 
 // Transcript-replay driver for OpenRouter, Groq, Together, llama.cpp, and
@@ -316,7 +317,8 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       for (const model of status.models) facts.set(model.name, model);
       if (config.managedModels) return true;
       const options: ModelCatalog["options"] = status.models.map((model) => ({
-        id: model.name, label: model.name, custom: true, local: localFacts(model),
+        id: model.name, label: isFastCodingModel(model.name) ? `${model.name} · Chat only` : model.name, custom: true, local: { ...localFacts(model), ...(isFastCodingModel(model.name) ? { tools: false } : {}) },
+        ...(isFastCodingModel(model.name) ? { contextWindow: FAST_CODING_CONTEXT } : {}),
         ...(model.thinking ? { variants: model.thinking.choices.map((id) => ({ id, label: titleCaseModelId(id, /[-_ ]+/) })) } : {}),
       }));
       if (config.model && !options.some((model) => model.id === config.model)) options.unshift({ id: config.model, label: config.model, custom: true });
@@ -480,7 +482,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         await fetchModels(); },
       imageInput: (model) => fact(model)?.vision ?? !textOnly.has(model),
       ...(gemini ? { videoBytes: GEMINI_VIDEO_BYTES } : {}),
-      toolUse: (model) => fact(model)?.tools ?? true,
+      toolUse: (model) => isOllamaServer(config) && isFastCodingModel(model) ? false : fact(model)?.tools ?? true,
       ...(ollamaCandidate ? {
         serverUnavailable: async () => {
           if (!isOllamaServer(config)) return null;
@@ -527,6 +529,15 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         }),
       },
     });
-    return openRouter && loading ? withOpenRouterTurns(runtime, loading) : runtime;
+    const provider = openRouter && loading ? withOpenRouterTurns(runtime, loading) : runtime;
+    if (!ollamaCandidate) return provider;
+    return {
+      ...provider,
+      get models() { return provider.models; },
+      adapter: {
+        ...provider.adapter,
+        sendTurn: turn => provider.adapter.sendTurn(isOllamaServer(config) && isFastCodingModel(turn.model || provider.models.default) ? fastCodingTurn(turn) : turn),
+      },
+    };
   },
 };
