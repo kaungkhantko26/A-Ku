@@ -1,3 +1,5 @@
+import { ConfirmDialog } from "./ConfirmDialog";
+import { botConfirmCopy } from "./ArchivedBotsPanel";
 import { CompactBotEditor } from "./CompactBotIdentity";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { ChevronDown, ExternalLink, Search, X } from "lucide-react";
@@ -71,6 +73,7 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   const advanced = useAdvancedMode();
   const simpleView = !advanced;
   const [moreSettings, setMoreSettings] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Bot | null>(null);
   const linkedSection = !collapsed && !state.botSettingsExpandRemembered ? section : null;
   const slackUrl = useSlackManagementUrl(bot.id);
   const ownerOrAdmin = useOwnerOrAdmin();
@@ -213,11 +216,25 @@ export function BotSettingsDialog({ bot, overlay = false }: {
     }
   };
 
-  if (simpleView && !moreSettings && !placed) return <CompactBotEditor key={bot.id} bot={bot}
-    existingNames={state.bots.map(existing => existing.name)}
-    onClose={() => dispatch({ type: "toggleSettings", open: false })}
-    onMore={() => setMoreSettings(true)}
-    onSave={patch => { derived.patch(patch); dispatch({ type: "toggleSettings", open: false }); }} />;
+  if (simpleView && !moreSettings && !placed) return <>
+    <CompactBotEditor key={bot.id} bot={bot}
+      existingNames={state.bots.map(existing => existing.name)}
+      onClose={() => dispatch({ type: "toggleSettings", open: false })}
+      onMore={() => setMoreSettings(true)}
+      onDelete={!bot.defaultBot && ownerOrAdmin === true && bot.yourAccess !== "view" ? () => setDeleteTarget(bot) : undefined}
+      onSave={patch => { derived.patch(patch); dispatch({ type: "toggleSettings", open: false }); }} />
+    <ConfirmDialog open={deleteTarget !== null && ownerOrAdmin === true} {...botConfirmCopy("delete", deleteTarget?.name ?? "")}
+      layer="z-[80]"
+      onCancel={() => setDeleteTarget(null)}
+      onConfirm={() => {
+        if (!deleteTarget || ownerOrAdmin !== true) return;
+        const current = state.bots.find(existing => existing.id === deleteTarget.id);
+        if (!current || current.defaultBot || current.yourAccess === "view") { setDeleteTarget(null); return; }
+        setDeleteTarget(null);
+        dispatch({ type: "deleteBot", botId: current.id });
+        dispatch({ type: "toggleSettings", open: false });
+      }} />
+  </>;
 
   return (
     <>

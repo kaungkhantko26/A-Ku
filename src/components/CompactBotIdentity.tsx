@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Shuffle, X } from "lucide-react";
+import { Shuffle, Trash2, X } from "lucide-react";
 import { BotEditorStore, useStore, type Action, type Bot } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { MAUS_COLORS, type MausColor } from "@/lib/mascot";
@@ -50,7 +50,7 @@ export function CompactBotIdentity({ bot, patch, existingNames = [] }: { bot: Bo
   </div>;
 }
 
-export function CompactBotEditor({ bot, onSave, onClose, onMore, existingNames = [] }: { bot: Bot; onSave: (value: BotPatch) => void; onClose: () => void; onMore: () => void; existingNames?: string[] }) {
+export function CompactBotEditor({ bot, onSave, onClose, onMore, onDelete, existingNames = [] }: { bot: Bot; onSave: (value: BotPatch) => void; onClose: () => void; onMore: () => void; onDelete?: () => void; existingNames?: string[] }) {
   const parent = useStore();
   const [changes, setChanges] = useState<BotPatch>({});
   const ref = useRef<HTMLDivElement>(null);
@@ -82,6 +82,7 @@ export function CompactBotEditor({ bot, onSave, onClose, onMore, existingNames =
       <div className="relative flex shrink-0 justify-center py-1"><h2 className="text-[16px] font-medium">{t("botIdentity.editTitle")}</h2><button type="button" onClick={onClose} aria-label={t("common.close")} className="absolute right-0 p-1 text-ink-secondary"><X size={18} /></button></div>
       <div className="min-h-0 flex-1 overflow-y-auto"><BotEditorStore value={scopedStore}><CompactBotIdentity bot={value} existingNames={existingNames} patch={patch => setChanges(current => ({ ...current, ...patch }))} /></BotEditorStore></div>
       <button type="button" onClick={onMore} className="mt-3 shrink-0 text-[12px] text-ink-secondary hover:text-ink">{t("botIdentity.moreSettings")}</button>
+      {onDelete && <button type="button" onClick={onDelete} className="mt-3 flex shrink-0 items-center justify-center gap-2 rounded-lg py-2 text-[13px] text-danger hover:bg-danger/10"><Trash2 size={16} aria-hidden="true" />{t("sidebar.bot.delete")}</button>}
       <div className="mt-4 flex shrink-0 gap-2"><button type="button" onClick={onClose} className="ui-button flex-1 justify-center rounded-full">{t("common.cancel")}</button><button type="button" disabled={!value.name.trim()} onClick={() => onSave(changes)} className="ui-button ui-button-primary flex-1 justify-center rounded-full">{t("common.save")}</button></div>
     </div>
   </div>;
