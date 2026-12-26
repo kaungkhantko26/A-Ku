@@ -13,10 +13,10 @@ const pill = "rounded-full border border-hairline/40 px-2.5 py-1 text-[13px] tex
  * goes once the AI starts answering, and keeps no live buttons once its own turn is no longer the one running.
  * `text` is the row's stored sentence, for a bot this client no longer has; `at` is when the row was posted. */
 export function FirstReplyRescueRow({ rescue, text, at }: { rescue: FirstReplyRescue; text: string; at: number }) {
-  const { bot, group, aiName } = useStoreSelector((state) => ({
+  const { bot, group, instance } = useStoreSelector((state) => ({
     bot: state.bots.find((candidate) => candidate.id === rescue.botId),
     group: rescue.groupId ? state.groups.find((candidate) => candidate.id === rescue.groupId) : undefined,
-    aiName: state.instances.find((instance) => instance.instanceId === rescue.instanceId)?.displayName,
+    instance: state.instances.find((instance) => instance.instanceId === rescue.instanceId),
   }), sameFields);
   const dispatch = useStoreDispatch();
   const advanced = useAdvancedMode();
@@ -28,7 +28,8 @@ export function FirstReplyRescueRow({ rescue, text, at }: { rescue: FirstReplyRe
   const live = !rescue.settled && !rescue.over && busy && (seen !== undefined ? seen === rescue.turnId : startedAt == null || startedAt <= at);
   useAiSwitchRow({ threadId: rescue.threadId, turnId: rescue.turnId, live });
   if (rescue.settled) return null;
-  const ai = aiName || rescue.ai;
+  const ai = instance?.displayName || rescue.ai;
+  const local = instance?.snapshot?.billing === "local";
   // Where this bot's AI is chosen: the bot panel in Simple mode, the chat header in Advanced. A room's header and a
   // remote client's Advanced header have no model chip.
   const remote = window.ogb?.remoteClient?.active === true;
@@ -41,7 +42,7 @@ export function FirstReplyRescueRow({ rescue, text, at }: { rescue: FirstReplyRe
     <div role="status" data-first-reply-rescue className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-hairline/40 bg-panel px-3 py-2 text-[13px] text-ink-secondary">
       <span className="flex min-w-0 items-start gap-2">
         <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
-        <span className="min-w-0 break-words">{bot ? t(rescue.over ? "chat.rescue.over" : "chat.rescue.waiting", { bot: bot.name, ai }) : text}</span>
+        <span className="min-w-0 break-words">{bot ? t(rescue.over ? "chat.rescue.over" : local ? "chat.rescue.localWaiting" : "chat.rescue.waiting", { bot: bot.name, ai }) : text}</span>
       </span>
       {live && (
         <span className="flex flex-wrap items-center gap-2">
@@ -50,10 +51,10 @@ export function FirstReplyRescueRow({ rescue, text, at }: { rescue: FirstReplyRe
               {t("chat.rescue.switchAi")}
             </button>
           )}
-          <button type="button" className={pill} title={t("chat.rescue.connectHint")}
+          {!local && <button type="button" className={pill} title={t("chat.rescue.connectHint")}
             onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: "engines" })}>
             {t("chat.rescue.connect")}
-          </button>
+          </button>}
         </span>
       )}
     </div>

@@ -190644,6 +190644,9 @@
       "native.cloud.copy.failed": "47a92b7e5e89e87a0e57c6cc668286cbe977bf9f05e9991b73195680214d7f32",
       "native.cloud.copy.cutShort": "4c715a5893a30ebe46df61803e18b11ab25ba1347af3ac44702c7be97bb9aefa",
       "native.cloud.copy.otherCloud": "4b1a0f02bc271a38f15a61f7879f4e6a5ac12d459086735ec90de2de9d1579ab"
+    },
+    "my": {
+      "chat.rescue.localWaiting": "e86e3f7de6a6fdc07ff3571c90e78523aaae15bfa753fa3bb07e6574fe7640c0"
     }
   }
 }
